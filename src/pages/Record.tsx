@@ -346,7 +346,8 @@ const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
                                   ? {
                                       ...t,
                                       name: `${song.title} - ${song.artist_name}`,
-                                      image: song.album_cover_img_url,
+                                      // SoundCloud's default "large" cover is only 100px wide.
+                                      image: song.album_cover_img_url.replace("-large", "-t500x500"),
                                       song
                                     }
                                   : t
