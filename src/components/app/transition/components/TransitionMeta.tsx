@@ -11,19 +11,19 @@ export function TransitionMeta({
   description: string;
 }) {
   return (
-    <Flex direction="column" justify="between" className="pb-4 ps-4" gap="md">
+    <Flex direction="column" justify="between" className="pb-4 px-4 min-w-0" gap="md">
       <Flex direction="row" gap="md" align="center">
         <img
           src={userAvatarSrc}
           alt={userName}
-          className="rounded-full"
+          className="rounded-full object-cover shrink-0"
           style={{ width: 20, height: 20 }}
         />
         <Text
           variant="caption"
           color="default"
           font="header"
-          className="overflow-hidden whitespace-nowrap text-ellipsis pr-2"
+          className="overflow-hidden whitespace-nowrap text-ellipsis"
         >
           {userName}
         </Text>

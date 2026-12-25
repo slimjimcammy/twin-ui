@@ -317,7 +317,7 @@ export default function Profile() {
           className="text-center"
         >
           <Text variant="h3">My sets</Text>
-          <Widget height="stretch" className={`flex-1 min-h-0 ${PostWithSongs.length === 0 ? "border-0" : ""}`} padding="md" >
+          <Widget height="stretch" className={`flex-1 min-h-0 w-full max-w-[440px] ${PostWithSongs.length === 0 ? "border-0" : ""}`} padding="md" >
             <Grid
               cols="one"
               spacing="md"
@@ -331,7 +331,7 @@ export default function Profile() {
                   key={post.id}
                   postId={post.id}
                   songs={songs}
-                  userAvatarSrc={user?.profile_img_url || "/default-avatar.jpg"}
+                  userAvatarSrc={user?.profile_img_url || avatarSrc}
                   userName={`${user.nickname}`}
                   description={post.description}
                   likes={post.likes}

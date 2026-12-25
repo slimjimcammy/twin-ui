@@ -12,7 +12,7 @@ export function TransitionActions({
   shares: number;
 }) {
   return (
-    <Flex direction="row" gap="sm" justify="end" className="p-4 pt-0">
+    <Flex direction="row" gap="sm" justify="end" className="p-4 pt-0 mt-auto">
       <ButtonConsole
         variant="alone"
         orientation="horizontal"

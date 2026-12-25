@@ -5,10 +5,9 @@ import { TransitionMeta } from "./components/TransitionMeta";
 import { TransitionActions } from "./components/TransitionActions";
 import { useNavigate } from "react-router-dom";
 export interface TransitionProps {
-  /** Sample cards on For You have no real post yet, so they open post 1. */
-  postId?: number;
+  postId: number;
   songs: {
-    album_cover_img_url: string;
+    album_cover_img_url: string | null;
     title: string;
   }[];
   userAvatarSrc: string;
@@ -20,7 +19,7 @@ export interface TransitionProps {
 }
 
 export default function Transition({
-  postId = 1,
+  postId,
   songs,  
   userAvatarSrc,
   userName,
@@ -30,29 +29,29 @@ export default function Transition({
   shares,
 }: TransitionProps) {
   const navigate = useNavigate();
+  const titledSongs = songs.filter((song) => song.title);
   const songPairs = [];
-  for(let i = 0; i < songs.length; i += 2) {
-    songPairs.push(songs.slice(i, i + 2));
+  for(let i = 0; i < titledSongs.length; i += 2) {
+    songPairs.push(titledSongs.slice(i, i + 2));
   }
-  const coverSize = songs.length > 2 ? "sm" : "md";
   return (
     <Widget className="group hover:cursor-pointer" height="stretch" variant="md">
-      <Flex direction="column" className="relative" onClick={() => navigate(`/posts/${postId}`)}>
-        {songPairs.map((pair, index) => (
-          <Flex direction="row" key={index}>
-            {pair.map((song, i) => (
-              song.album_cover_img_url && song.title && (
+      <Flex direction="column" height="stretch" className="relative w-full min-w-0" onClick={() => navigate(`/posts/${postId}`)}>
+        {/* Always the same height, so cards line up with 2, 3 or 4 songs */}
+        <Flex direction="column" className="w-full aspect-[2/1] shrink-0 mb-4 rounded-t-md overflow-hidden">
+          {songPairs.map((pair, index) => (
+            <Flex direction="row" key={index} className="w-full flex-1 min-h-0">
+              {pair.map((song, i) => (
                 <TransitionCover
                   key={i}
                   src={song.album_cover_img_url}
-                  title={song.title}  
+                  title={song.title}
                   align={i === 0 ? "left" : "right"}
-                  size={coverSize}
                 />
-              )
-            ))}
-          </Flex>
-        ))}
+              ))}
+            </Flex>
+          ))}
+        </Flex>
         <TransitionMeta
           userAvatarSrc={userAvatarSrc}
           userName={userName}

@@ -6,29 +6,30 @@ export function TransitionCover({
   src,
   title,
   align,
-  size = "md",
 }: {
-  src: string;
+  src: string | null;
   title: string;
   align: "left" | "right";
-  size?: "sm" | "md";
 }) {
+  // SoundCloud's default "large" cover is only 100px wide.
+  const coverSrc = src?.replace("-large", "-t500x500");
 
-  const aspectClass = size === "sm" ? "aspect-[10/5]" : "aspect-square";
   return (
-    <Widget className="w-1/2 overflow-hidden relative border-none rounded-none">
-      <div className="absolute inset-0 bg-gradient-to-t from-[#05070a] from-15% via-[#05070a]/40 via-45% to-transparent z-10" />
-      <Image
-        src={src}
-        alt={title}
-        className={`object-cover transition-opacity duration-200 opacity-65  group-hover:opacity-100  ${aspectClass} ${align === "left" ? "rounded-tl-md" : "rounded-tr-md"}`}
-      />
+    <Widget className="flex-1 min-w-0 overflow-hidden relative border-none rounded-none bg-line">
+      <div className="absolute inset-0 bg-gradient-to-t from-[#05070a] via-[#05070a]/30 via-50% to-transparent z-10" />
+      {coverSrc && (
+        <Image
+          src={coverSrc}
+          alt={title}
+          className="absolute inset-0 w-full h-full transition-opacity duration-200 opacity-75 group-hover:opacity-100"
+        />
+      )}
       <Text
         variant="strong"
         color="default"
         font="header"
         align={align}
-        className={`absolute bottom-4 ${align === "left" ? "left-4" : "right-4"} z-20 w-fit overflow-hidden whitespace-nowrap text-ellipsis`}
+        className="absolute bottom-2 inset-x-4 z-20 truncate"
       >
         {title}
       </Text>
