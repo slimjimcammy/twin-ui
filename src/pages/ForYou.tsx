@@ -10,8 +10,10 @@ import { API_URL } from "../config/api";
 
 type FeedPost = {
   id: number;
+  transition_name: string | null;
   description: string | null;
   likes: number;
+  liked_by_me: boolean;
   shares: number;
   comments: number;
   user: { nickname: string | null; profile_img_url: string | null } | null;
@@ -20,6 +22,8 @@ type FeedPost = {
 
 export default function ForYou() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
+  const [base, setBase] = useState("");
+  const [twin, setTwin] = useState("");
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
@@ -27,7 +31,10 @@ export default function ForYou() {
 
     const loadPosts = async () => {
       try {
-        const res = await fetch(`${API_URL}/feed`);
+        const filters = new URLSearchParams({ base, twin });
+        const res = await fetch(`${API_URL}/feed?${filters}`, {
+          credentials: "include",
+        });
         if (!res.ok) throw new Error(`Failed to load posts: ${res.status}`);
         const data: FeedPost[] = await res.json();
         if (cancelled) return;
@@ -39,11 +46,13 @@ export default function ForYou() {
       }
     };
 
-    loadPosts();
+    // Wait for a pause in typing before searching.
+    const timer = window.setTimeout(loadPosts, base || twin ? 300 : 0);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, []);
+  }, [base, twin]);
 
   return (
     <Flex
@@ -65,8 +74,9 @@ export default function ForYou() {
         <Flex direction="row" align="center" gap="sm">
           <TextInput
             label="Base"
-            required
-            placeholder="Search..."
+            placeholder="Mixing from..."
+            value={base}
+            onChange={(e) => setBase(e.target.value)}
             padding="sm"
           />
           <div className="mt-lg">
@@ -74,8 +84,9 @@ export default function ForYou() {
           </div>
           <TextInput
             label="Twin"
-            required
-            placeholder="Search..."
+            placeholder="Mixing into..."
+            value={twin}
+            onChange={(e) => setTwin(e.target.value)}
             padding="sm"
           />
         </Flex>
@@ -87,7 +98,11 @@ export default function ForYou() {
         ) : status === "error" ? (
           <Text>Could not load transitions. Please refresh the page.</Text>
         ) : posts.length === 0 ? (
-          <Text>No transitions yet. Record the first one!</Text>
+          <Text>
+            {base.trim() || twin.trim()
+              ? "No transitions match your search."
+              : "No transitions yet. Record the first one!"}
+          </Text>
         ) : (
           <Grid
             cols="three"
@@ -104,8 +119,10 @@ export default function ForYou() {
                 }))}
                 userAvatarSrc={post.user?.profile_img_url || "/beyonce.jpg"}
                 userName={post.user?.nickname || "Unknown DJ"}
+                name={post.transition_name}
                 description={post.description ?? ""}
                 likes={post.likes}
+                likedByMe={post.liked_by_me}
                 comments={post.comments}
                 shares={post.shares}
               />

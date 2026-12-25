@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import FLX4Deck from "../decks/FLX4Deck";
 import FLX4Mixer from "../decks/FLX4Mixer";
 import { useMidiPlayback } from "../../hooks/useMidiPlayback";
@@ -6,11 +7,15 @@ import type { MidiLogEvent } from "../../types/controller";
 type FLX4ControllerProps = {
   events: MidiLogEvent[];
   speed?: number;
+  audioRef?: RefObject<HTMLAudioElement | null>;
+  startedAt?: number;
 };
 
 export default function FLX4Controller({
   events,
   speed = 1,
+  audioRef,
+  startedAt,
 }: FLX4ControllerProps) {
   const {
     controllerState,
@@ -22,6 +27,8 @@ export default function FLX4Controller({
   } = useMidiPlayback({
     events,
     speed,
+    audioRef,
+    startedAt,
   });
 
   return (

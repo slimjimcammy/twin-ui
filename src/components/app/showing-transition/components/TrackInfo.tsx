@@ -2,9 +2,12 @@ import { Flex } from "../../../layout/Flex";
 import Image from "../../../ui/Image";
 import { Text } from "../../../ui/Text";
 import ButtonConsole from "../../button-console/ButtonConsole";
+import { HeartIcon } from "../../../../icons/HeartIcon";
 
 type SocialCounts = {
   likes: number;
+  liked: boolean;
+  onLike: () => void;
   // comments: number;
   shares: number;
 };
@@ -15,10 +18,11 @@ export type TrackInfoProps = {
     avatarSrc: string;
   };
   socials: SocialCounts;
+  title: string;
   description: string;
 };
 
-export function TrackInfo({ user, socials, description }: TrackInfoProps) {
+export function TrackInfo({ user, socials, title, description }: TrackInfoProps) {
   return (
     <Flex direction="column" gap="md" className="px-4 pb-4">
       <Flex direction="row" align="center" justify="between">
@@ -37,12 +41,7 @@ export function TrackInfo({ user, socials, description }: TrackInfoProps) {
             {
               children: (
                 <Flex direction="row" gap="sm" align="center">
-                  <img
-                    src="/heart.svg"
-                    alt="Like"
-                    className="brightness-0 invert"
-                    style={{ width: 24, height: 24 }}
-                  />
+                  <HeartIcon color={socials.liked ? "#f44336" : "#f5f6fa"} size={24} />
                   <Text variant="p" color="default" font="default">
                     {socials.likes}
                   </Text>
@@ -50,6 +49,9 @@ export function TrackInfo({ user, socials, description }: TrackInfoProps) {
               ),
               variant: "primary",
               size: "sm",
+              onClick: socials.onLike,
+              "aria-label": "Like",
+              "aria-pressed": socials.liked,
             },
             // {
             //   children: (
@@ -88,6 +90,11 @@ export function TrackInfo({ user, socials, description }: TrackInfoProps) {
           ]}
         />
       </Flex>
+      {title && (
+        <Text variant="h6" weight="bold">
+          {title}
+        </Text>
+      )}
       <Text
         variant="span2"
         weight="light"

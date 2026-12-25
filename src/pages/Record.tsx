@@ -33,6 +33,8 @@ export default function Record() {
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
   const midiEventsRef = useRef<MidiLogEvent[]>([]);
+  const captureStartRef = useRef<number | null>(null);
+  const [captureDelay, setCaptureDelay] = useState("0");
   const [submitting, setSubmitting] = useState(false);
 
 
@@ -41,6 +43,7 @@ export default function Record() {
     e.preventDefault();
     if (!isRecordingRef.current) {
       midiEventsRef.current = [];
+      captureStartRef.current = Date.now();
     }
     isRecordingRef.current = !isRecordingRef.current;
     setIsRecording(isRecordingRef.current);
@@ -68,10 +71,20 @@ export default function Record() {
     });
     if (!mp3Res.ok) throw new Error("The MP3 failed to upload.");
 
+    // The audio starts when Serato does, a little before the capture here.
+    const audioStartedAt =
+      captureStartRef.current === null
+        ? null
+        : new Date(
+            captureStartRef.current - (Number(captureDelay) || 0) * 1000
+          ).toISOString();
     const jsonRes = await fetch(json.upload_url, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ events: midiEventsRef.current }),
+      body: JSON.stringify({
+        events: midiEventsRef.current,
+        audio_started_at: audioStartedAt,
+      }),
     });
     if (!jsonRes.ok) throw new Error("The MIDI recording failed to upload.");
 
@@ -267,6 +280,15 @@ const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
             <Text variant="caption" weight="thin" color="dimmed">
               (and start DJ-ing!)
             </Text>
+            <TextInput
+              label="Seconds between steps 3 and 4"
+              type="number"
+              step="0.1"
+              padding="sm"
+              value={captureDelay}
+              onChange={(e) => setCaptureDelay(e.target.value)}
+              helperText="Keeps the deck in time with your audio"
+            />
           </Flex>
             <Button
               variant="secondary"

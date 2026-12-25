@@ -4,6 +4,7 @@ import { TransitionCover } from "./components/TransitionCover";
 import { TransitionMeta } from "./components/TransitionMeta";
 import { TransitionActions } from "./components/TransitionActions";
 import { useNavigate } from "react-router-dom";
+import { useLike } from "./hooks/useLike";
 export interface TransitionProps {
   postId: number;
   songs: {
@@ -12,8 +13,10 @@ export interface TransitionProps {
   }[];
   userAvatarSrc: string;
   userName: string;
+  name?: string | null;
   description: string;
   likes: number;
+  likedByMe: boolean;
   comments: number;
   shares: number;
 }
@@ -23,12 +26,15 @@ export default function Transition({
   songs,  
   userAvatarSrc,
   userName,
+  name,
   description,
   likes,
+  likedByMe,
   comments,
   shares,
 }: TransitionProps) {
   const navigate = useNavigate();
+  const like = useLike(postId, likes, likedByMe);
   const titledSongs = songs.filter((song) => song.title);
   const songPairs = [];
   for(let i = 0; i < titledSongs.length; i += 2) {
@@ -55,9 +61,16 @@ export default function Transition({
         <TransitionMeta
           userAvatarSrc={userAvatarSrc}
           userName={userName}
+          name={name}
           description={description}
         />
-        <TransitionActions likes={likes} comments={comments} shares={shares} />
+        <TransitionActions
+          likes={like.likes}
+          liked={like.liked}
+          onLike={like.toggleLike}
+          comments={comments}
+          shares={shares}
+        />
       </Flex>
     </Widget>
   );

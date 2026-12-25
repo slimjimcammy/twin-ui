@@ -4,10 +4,12 @@ import { Text } from "../../../ui/Text";
 export function TransitionMeta({
   userAvatarSrc,
   userName,
+  name,
   description,
 }: {
   userAvatarSrc: string;
   userName: string;
+  name?: string | null;
   description: string;
 }) {
   return (
@@ -28,6 +30,11 @@ export function TransitionMeta({
           {userName}
         </Text>
       </Flex>
+      {name && (
+        <Text variant="strong" font="header" className="truncate">
+          {name}
+        </Text>
+      )}
       <Text
         variant="caption"
         color="default"

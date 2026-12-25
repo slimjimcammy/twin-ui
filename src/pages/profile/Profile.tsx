@@ -33,14 +33,16 @@ export interface Song{
 export interface Post {
   id: number,
   user_id: number,
+  transition_name: string | null,
   transition_audio_url: string,
   transition_json_summary_url: string,
   post_date: string,
   likes: number,
+  liked_by_me: boolean,
   shares: number,
   description: string,
-  song_1_id: number,
-  song_2_id: number,
+  song_1_id: number | null,
+  song_2_id: number | null,
   song_3_id?: number | null,
   song_4_id?: number | null,
 }
@@ -187,7 +189,7 @@ export default function Profile() {
         setUser(userData)
         setNicknameInput(userData.nickname || "");
 
-        const postResult = await fetch(`${API_URL}/posts/${user_id}`);
+        const postResult = await fetch(`${API_URL}/posts/${user_id}`, { credentials: "include" });
         const posts: Post[] = await postResult.json();
         {/* need to change post backend to store more songs */}
         const postAndSongs = await Promise.all(
@@ -333,8 +335,10 @@ export default function Profile() {
                   songs={songs}
                   userAvatarSrc={user?.profile_img_url || avatarSrc}
                   userName={`${user.nickname}`}
+                  name={post.transition_name}
                   description={post.description}
                   likes={post.likes}
+                  likedByMe={post.liked_by_me}
                   comments={0}
                   shares={post.shares}
                 />

@@ -2,7 +2,7 @@ import { Flex } from "../../../components/layout/Flex";
 import { SeekBar } from "../../../components/ui/SeekBar";
 import { PlayerHeader } from "../../../components/app/showing-transition/components/PlayerHeader";
 import { PlayerControls } from "../../../components/app/showing-transition/components/PlayerControls";
-import { useRef, useState } from "react";
+import { useState, type RefObject } from "react";
 import {
   TrackInfo,
   type TrackInfoProps,
@@ -17,18 +17,15 @@ type ShowingTransitionProps = {
   artists: ArtistInfo[];
   trackInfo: TrackInfoProps;
   audioSrc?: string;
+  audioRef: RefObject<HTMLAudioElement | null>;
 };
 
 export default function ShowingTransition({
   artists,
   trackInfo,
   audioSrc,
+  audioRef,
 }: ShowingTransitionProps) {
-  const fromArtist = artists[0];
-  const toArtist = artists[artists.length - 1];
-  const middleArtists = artists.slice(1, -1);
-  if (!fromArtist || !toArtist) return null;
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlayingSong, setIsPlayingSong] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -38,10 +35,8 @@ export default function ShowingTransition({
     if(!audio) return;
     if(isPlayingSong) {
       audio.pause();
-      setIsPlayingSong(false);
     } else {
-      audio.play();
-      setIsPlayingSong(true);
+      audio.play().catch((error) => console.error("Audio could not play", error));
     }
   }
   function skipBy(seconds: number) {
@@ -62,6 +57,10 @@ export default function ShowingTransition({
     setCurrentTime(time);
   }
 
+  const fromArtist = artists[0];
+  const toArtist = artists[artists.length - 1];
+  const middleArtists = artists.slice(1, -1);
+  if (!fromArtist || !toArtist) return null;
 
   return (
     <Flex
@@ -82,6 +81,8 @@ export default function ShowingTransition({
             setCurrentTime(audioRef.current.currentTime);
           }
         }}
+        onPlay={() => setIsPlayingSong(true)}
+        onPause={() => setIsPlayingSong(false)}
         onEnded={() => setIsPlayingSong(false)}
       />
       <PlayerHeader

@@ -2,7 +2,7 @@ import { Flex } from "../../components/layout/Flex";
 import Widget from "../../components/layout/Widget";
 import ShowingTransition from "./components/ShowingTransition";
 import { ArtistProfileSection } from "./components/ArtistProfileSection";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button";
 import { useParams } from "react-router-dom";
 import type { Post } from "../profile/Profile"
@@ -12,6 +12,7 @@ import { DJDeckVisualizer } from "../../components/dj-visualizer";
 import type { MidiLogEvent } from "../../components/dj-visualizer";
 import { Text } from "../../components/ui/Text";
 import { API_URL } from "../../config/api";
+import { useLike } from "../../components/app/transition/hooks/useLike";
 type SongCover = Pick<Song, "title" | "artist_name" | "album_cover_img_url">;
 type PostWithCovers = Pick<Post, "id" | "likes"> & {
   song_1: SongCover;
@@ -26,6 +27,8 @@ export default function ViewTransition() {
   const [audioURL, setAudioURL] = useState("");
   const [jsonURL, setJSONURL] = useState("");
   const [midiLog, setMidiLog] = useState<MidiLogEvent[] | null>(null);
+  const [recordedAt, setRecordedAt] = useState<number | undefined>();
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [jsonLoading, setJsonLoading] = useState(false);
   const [jsonError, setJsonError] = useState("");
   const [otherPosts, setOtherPosts] = useState<PostWithCovers[]>([]);
@@ -34,7 +37,7 @@ export default function ViewTransition() {
     async function getPost() {
       const postID = Number(post_id);
       console.log(postID)
-      const postData = await fetch(`${API_URL}/post/${postID}`);
+      const postData = await fetch(`${API_URL}/post/${postID}`, { credentials: "include" });
       if (!postData.ok) {
         setNotFound(true);
         return;
@@ -129,6 +132,9 @@ export default function ViewTransition() {
           throw new Error("MIDI JSON loaded, but it has zero events");
         }
 
+        // Older recordings don't say when they started.
+        const start = Date.parse(data.audio_started_at ?? "");
+        setRecordedAt(Number.isNaN(start) ? undefined : start);
         setMidiLog(events as MidiLogEvent[]);
       } catch (error) {
         console.error(error);
@@ -165,17 +171,25 @@ export default function ViewTransition() {
 
 
   const [visualize, setVisualize] = useState(false);
+  const { likes, liked, toggleLike } = useLike(
+    Number(post_id),
+    post?.likes ?? 0,
+    post?.liked_by_me ?? false
+  );
   const trackInfo = {
     user: {
       name: User?.nickname ?? "unknown",
       avatarSrc: User?.profile_img_url ?? "beyonce.jpg",
     },
     socials: {
-      likes: post?.likes ?? 0,
+      likes,
+      liked,
+      onLike: toggleLike,
       // comments: post?.comments ?? 0,
       shares: post?.shares ?? 0,
     },
-    description: post?.description ?? "unkown",
+    title: post?.transition_name ?? "",
+    description: post?.description ?? "",
   };
 
   const artistProfileData = {
@@ -234,6 +248,7 @@ export default function ViewTransition() {
         }))}
         trackInfo={trackInfo}
         audioSrc={audioURL || undefined}
+        audioRef={audioRef}
       />
 
       <Button
@@ -262,6 +277,8 @@ export default function ViewTransition() {
               <DJDeckVisualizer
                 midiLog={midiLog}
                 speed={1}
+                audioRef={audioRef}
+                startedAt={recordedAt}
                 className="w-full"
               />
             </div>
