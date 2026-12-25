@@ -11,6 +11,13 @@ import type { User } from "../profile/Profile";
 import { DJDeckVisualizer } from "../../components/dj-visualizer";
 import type { MidiLogEvent } from "../../components/dj-visualizer";
 import { Text } from "../../components/ui/Text";
+import { API_URL } from "../../config/api";
+type SongCover = Pick<Song, "title" | "artist_name" | "album_cover_img_url">;
+type PostWithCovers = Pick<Post, "id" | "likes"> & {
+  song_1: SongCover;
+  song_2: SongCover;
+};
+
 export default function ViewTransition() {
   const { post_id } = useParams<{post_id: string}>();
   const [post, setPost] = useState<Post | null>(null);
@@ -21,13 +28,13 @@ export default function ViewTransition() {
   const [midiLog, setMidiLog] = useState<MidiLogEvent[] | null>(null);
   const [jsonLoading, setJsonLoading] = useState(false);
   const [jsonError, setJsonError] = useState("");
-  const [otherPosts, setOtherPosts] = useState<Post[]>([]);
+  const [otherPosts, setOtherPosts] = useState<PostWithCovers[]>([]);
   const [notFound, setNotFound] = useState(false);
   useEffect (() => {
     async function getPost() {
       const postID = Number(post_id);
       console.log(postID)
-      const postData = await fetch(`http://localhost:8000/post/${postID}`);
+      const postData = await fetch(`${API_URL}/post/${postID}`);
       if (!postData.ok) {
         setNotFound(true);
         return;
@@ -41,8 +48,9 @@ export default function ViewTransition() {
 
   useEffect(() => {
     if(!post) return;
+    const userId = post.user_id;
     async function getUser() {
-      const userData = await fetch (`http://localhost:8000/users/${post.user_id}`)
+      const userData = await fetch (`${API_URL}/users/${userId}`)
       const data = await userData.json();
 
       setUser(data);
@@ -54,9 +62,10 @@ export default function ViewTransition() {
 
 
   useEffect(() => {
-    if(!User) return;
+    if(!User || !post) return;
+    const userId = post.user_id;
     async function getRestPosts() {
-      const restPosts = await fetch (`http://localhost:8000/posts/songs/${post.user_id}`)
+      const restPosts = await fetch (`${API_URL}/posts/songs/${userId}`)
       const data = await restPosts.json();
 
       setOtherPosts(data)
@@ -71,7 +80,7 @@ export default function ViewTransition() {
     const postID = Number(post_id);
 
     async function getPostMedia() {
-      const postMedia = await fetch(`http://localhost:8000/posts/${postID}/media`);
+      const postMedia = await fetch(`${API_URL}/posts/${postID}/media`);
 
       if (!postMedia.ok) {
         console.error("Failed to load post media");
@@ -145,7 +154,7 @@ export default function ViewTransition() {
 
     const songResponses = await Promise.all(
       songIds.map((id) =>
-        fetch(`http://localhost:8000/songs/${id}`).then((res) => res.json())
+        fetch(`${API_URL}/songs/${id}`).then((res) => res.json())
       )
     );
 
@@ -187,7 +196,7 @@ export default function ViewTransition() {
         name: item?.song_2.artist_name,
         imageSrc: item?.song_2.album_cover_img_url,
       },
-      likes: post?.likes,
+      likes: item.likes ?? 0,
     }))
         },
       };
@@ -231,7 +240,7 @@ export default function ViewTransition() {
         onClick={() => setVisualize(!visualize)}
         variant="secondary"
         size="sm"
-        className="ml-auto mr-4 mt-2"
+        className="relative z-10 ml-auto mr-4 mt-2"
       >
         {visualize ? "Back to Suggestions" : "Visualize"}
     </Button>

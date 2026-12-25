@@ -9,182 +9,167 @@ import Image from "../components/ui/Image";
 import { Flex } from "../components/layout/Flex";
 import { useState, useRef } from "react";
 import "../index.css"
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "../components/app/auth/AuthContext";
-import TrackSearchInput from "./view-transition/components/SongSearchDropdown";
-// IMPORTANT, ADD FEATURE WHERE IF NOT LOGGED IN CAN'T POST/UPLOAD
+import { useAuth } from "../components/app/Auth/AuthContext";
+import TrackSearchInput, { type Song } from "./view-transition/components/SongSearchDropdown";
+import type { MidiLogEvent } from "../components/dj-visualizer";
+import { findController, SUPPORTED_CONTROLLERS } from "../midi/controllerMappings";
+import { createMidiTranslator } from "../midi/translateMidi";
+import { API_URL } from "../config/api";
+
+const postJson = (path: string, body: unknown) =>
+  fetch(`${API_URL}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
 export default function Record() {
   const [midiConnected, setMidiConnected] = useState(false);
-  const socketRef = useRef<WebSocket | null>(null);
   const[isRecording, setIsRecording] = useState(false);
   const isRecordingRef = useRef(false);
   const { isAuthenticated } = useAuth();
   const [transitionName, setTransitionName] = useState("");
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
-  const midiEventsRef = useRef<any[]>([]);
+  const midiEventsRef = useRef<MidiLogEvent[]>([]);
+  const [submitting, setSubmitting] = useState(false);
 
 
 
-  const handleRecord = async (e: React.MouseEvent<HTMLButtonElement>) => {
-  e.preventDefault();
+  const handleRecord = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
     if (!isRecordingRef.current) {
-    console.log("Starting recording");
-    midiEventsRef.current = [];
-  } else
-  {
-    console.log("We are recording, time to stop recording");
-    const stopMessage = JSON.stringify({ command: "KILL/SUMMARIZE" });
-    socketRef.current?.send(stopMessage);
-  }
-
-  isRecordingRef.current = !isRecordingRef.current;
-  setIsRecording(isRecordingRef.current);
-};
-
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault()
-  if(!audioFile)
-  {
-    alert("Audio File is required!");
-    return;
-  }
-  const uploadInit = await fetch("http://localhost:8000/uploads/track-pair", {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      mp3_filename: audioFile.name,
-      mp3_content_type: audioFile.type,
-      json_filename: "metadata.json",
-      json_content_type: "application/json",
-    }),
-  });
-
-  const uploadData = await uploadInit.json();
-
-  const mp3UploadUrl = uploadData.mp3.upload_url;
-  const mp3Key = uploadData.mp3.s3_key;
-
-  const jsonUploadUrl = uploadData.json.upload_url;
-  const jsonKey = uploadData.json.s3_key;
-
-  const mp3Res = await fetch(mp3UploadUrl, {
-    method: "PUT",
-    headers: {
-      "Content-Type": audioFile.type,
-    },
-    body: audioFile,
-  });
-
-    if (!mp3Res.ok) {
-    console.error("Failed to upload MP3", mp3Res.status, await mp3Res.text());
-    alert("Failed to upload MP3 to S3");
-    return;
-  }
-
-  const recordingData = {
-    events: midiEventsRef.current
+      midiEventsRef.current = [];
+    }
+    isRecordingRef.current = !isRecordingRef.current;
+    setIsRecording(isRecordingRef.current);
   };
 
-  const jsonUpload = await fetch(jsonUploadUrl, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(recordingData),
-  });
+  const uploadPost = async (file: File) => {
+    const uploadInit = await postJson("/uploads/track-pair", {
+      mp3_filename: file.name,
+      mp3_content_type: file.type,
+      json_filename: "metadata.json",
+      json_content_type: "application/json",
+    });
+    if (uploadInit.status === 401) {
+      throw new Error("Your login has expired. Please sign in again.");
+    }
+    if (!uploadInit.ok) {
+      throw new Error("The upload could not start. Please check that the audio is an MP3.");
+    }
+    const { mp3, json } = await uploadInit.json();
 
-  if (!jsonUpload.ok) {
-    console.error("Failed to upload JSON", jsonUpload.status, await jsonUpload.text());
-    alert("Failed to upload JSON to S3");
-    return;
-  }
+    const mp3Res = await fetch(mp3.upload_url, {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    if (!mp3Res.ok) throw new Error("The MP3 failed to upload.");
 
-  await Promise.all(
-  trackPairs
-    .filter((pair) => pair?.song)
-      .map((pair) =>
-        fetch("http://localhost:8000/songs/", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            soundcloud_song_id: pair.song.soundcloud_song_id,
-            title: pair.song.title,
-            artist_name: pair.song.artist_name,
-            album_cover_img_url: pair.song.album_cover_img_url,
-          }),
+    const jsonRes = await fetch(json.upload_url, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ events: midiEventsRef.current }),
+    });
+    if (!jsonRes.ok) throw new Error("The MIDI recording failed to upload.");
+
+    const songs = trackPairs.flatMap((pair) => (pair.song ? [pair.song] : []));
+    const songResults = await Promise.all(
+      songs.map((song) =>
+        postJson("/songs/", {
+          soundcloud_song_id: song.soundcloud_song_id,
+          title: song.title,
+          artist_name: song.artist_name,
+          album_cover_img_url: song.album_cover_img_url,
         })
       )
-  );
-  const postRes = await fetch("http://localhost:8000/posts/from-upload", 
-    {
-      method: "POST",
-      credentials: "include",
-      headers:
-      {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-      transition_name: transitionName,
-      description: description,
-      transition_audio_url:  mp3Key,
-      transition_json_summary_url: jsonKey,
-      song_1_id: trackPairs[0].song?.soundcloud_song_id,
-      song_2_id: trackPairs[1].song?.soundcloud_song_id, 
-      song_3_id: trackPairs[2].song?.soundcloud_song_id,
-      song_4_id: trackPairs[3]?.song?.soundcloud_song_id, 
-    }),
+    );
+    if (songResults.some((res) => !res.ok)) {
+      throw new Error("One of the songs could not be saved.");
     }
-  )
-  if(!postRes.ok)
-  {
-    alert("post creation failed");
-    return;
-  }
-  alert("Upload done");
-}
+
+    const postRes = await postJson("/posts/from-upload", {
+      transition_name: transitionName,
+      description,
+      transition_audio_url: mp3.s3_key,
+      transition_json_summary_url: json.s3_key,
+      song_1_id: songs[0]?.soundcloud_song_id,
+      song_2_id: songs[1]?.soundcloud_song_id,
+      song_3_id: songs[2]?.soundcloud_song_id,
+      song_4_id: songs[3]?.soundcloud_song_id,
+    });
+    if (!postRes.ok) throw new Error("The post could not be created.");
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isAuthenticated) {
+      alert("Please sign in before posting.");
+      return;
+    }
+    if (!audioFile) {
+      alert("Audio File is required!");
+      return;
+    }
+    if (isRecordingRef.current) {
+      alert("Please stop recording before posting.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await uploadPost(audioFile);
+      alert("Upload done");
+    } catch (error) {
+      console.error("Posting failed", error);
+      alert(
+        error instanceof Error && !(error instanceof TypeError)
+          ? error.message
+          : "Could not reach the server. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const handleMIDIConnect = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     if (!navigator.requestMIDIAccess) {
-        alert("Web MIDI not supported for browser.");
-        return;
-      }
-    const socket = new WebSocket("ws://localhost:6789")
-   
-    socket.onopen = async () => {
-      console.log("websocket connected to python");
-      setMidiConnected(true);
-       socketRef.current = socket;
-       const midiAccess = await navigator.requestMIDIAccess(); 
-    console.log("pooooop");
-    for (let input of midiAccess.inputs.values()) {
-        input.onmidimessage = (msg) => {
-          const [status, data1, data2] = msg.data;
-          //Filter out the connection noise
-
-          if (status === 248) return;
-          const timestamp = Date.now();
-
-          const midiEvent = { status, data1, data2, timestamp };
-          console.log(isRecording);
-          if (isRecordingRef.current && socketRef.current?.readyState === WebSocket.OPEN) {
-              console.log("Sending MIDI:", midiEvent);
-              socketRef.current.send(JSON.stringify(midiEvent));
-              midiEventsRef.current.push(midiEvent);
-          }
-        };
-      }
+      alert("Web MIDI not supported for browser.");
+      return;
     }
-    socket.onerror = (error) => {
-      console.log("error connecting:", error)
-    } 
-    
+
+    let midiAccess: MIDIAccess;
+    try {
+      midiAccess = await navigator.requestMIDIAccess();
+    } catch (error) {
+      console.error("MIDI access failed", error);
+      alert("The browser was not allowed to use MIDI devices.");
+      return;
+    }
+
+    let connected = false;
+    for (const input of midiAccess.inputs.values()) {
+      const controller = findController(input.name);
+      if (!controller) continue;
+      connected = true;
+
+      const translate = createMidiTranslator(controller.mapping);
+      input.onmidimessage = (msg) => {
+        // Always translate, so the translator knows each control's last value.
+        const midiEvent = translate(msg.data);
+        if (midiEvent && isRecordingRef.current) {
+          midiEventsRef.current.push(midiEvent);
+        }
+      };
+    }
+
+    setMidiConnected(connected);
+    if (!connected) {
+      alert(`No supported controller found. Supported: ${SUPPORTED_CONTROLLERS}.`);
+    }
   };
 
   // Can later put in a filler image when we implement code to get cover image
@@ -214,7 +199,7 @@ const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
   const nameChange = (id: string, newName: string) => {
     setTrackPairs((prev) => 
         prev.map((track) => 
-            track.id === id ? {...track, name: newName} : track
+            track.id === id ? {...track, name: newName, song: undefined} : track
         )
     )
   }
@@ -310,7 +295,7 @@ const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
                 />
                 <FileInput
                   label="Audio"
-                  accept="audio/*"
+                  accept="audio/mpeg,.mp3"
                   onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
                   valueLabel={audioFile?.name}
                   buttonProps={{
@@ -365,7 +350,7 @@ const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
                     Add Song
                 </Button>
               {/*Eventual code to enable the button based on required forms (ref?) */}
-              <Button size="md" type="submit" disabled={!transitionName || !audioFile || trackPairs.some(t => !t.name)} className="bg-light">
+              <Button size="md" type="submit" disabled={submitting || !transitionName || !audioFile || trackPairs.some(t => !t.song)} className="bg-light">
                 POST
               </Button>
             </Form>

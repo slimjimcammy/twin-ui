@@ -5,6 +5,8 @@ import { TransitionMeta } from "./components/TransitionMeta";
 import { TransitionActions } from "./components/TransitionActions";
 import { useNavigate } from "react-router-dom";
 export interface TransitionProps {
+  /** Sample cards on For You have no real post yet, so they open post 1. */
+  postId?: number;
   songs: {
     album_cover_img_url: string;
     title: string;
@@ -18,6 +20,7 @@ export interface TransitionProps {
 }
 
 export default function Transition({
+  postId = 1,
   songs,  
   userAvatarSrc,
   userName,
@@ -33,9 +36,8 @@ export default function Transition({
   }
   const coverSize = songs.length > 2 ? "sm" : "md";
   return (
-    <Widget className="group hover:cursor-pointer" height="full" variant="md">
-      {/*No postIDs yet for these posts so will just go to post 1 */}
-      <Flex direction="column" className="relative" onClick={() => navigate("/posts/1")}>
+    <Widget className="group hover:cursor-pointer" height="stretch" variant="md">
+      <Flex direction="column" className="relative" onClick={() => navigate(`/posts/${postId}`)}>
         {songPairs.map((pair, index) => (
           <Flex direction="row" key={index}>
             {pair.map((song, i) => (

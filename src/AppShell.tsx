@@ -10,7 +10,7 @@ import { ProfileIcon } from "./icons/ProfileIcon";
 import { RecordIcon } from "./icons/RecordIcon";
 import { SettingsIcon } from "./icons/SettingsIcon";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "./components/app/auth/AuthContext";
+import { useAuth } from "./components/app/Auth/AuthContext";
 interface AppShellProps {
   children: React.ReactNode;
 }
@@ -76,14 +76,14 @@ export default function AppShell({ children }: AppShellProps) {
               buttons={[
                 {
                   children: (
-                    <Text variant="caption" color="white" font="default">
+                    <Text variant="caption" color="dark" font="default">
                       Logout
                     </Text>
                   ),
                   variant: "secondary",
                   size: "sm",
-                  onClick: () => {
-                    logout();
+                  onClick: async () => {
+                    await logout();
                     navigate("/");
                   },
                 }

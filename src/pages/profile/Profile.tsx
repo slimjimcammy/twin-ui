@@ -6,9 +6,10 @@ import { useParams } from "react-router-dom";
 import Transition from "../../components/app/transition/Transition";
 import { Grid } from "../../components/layout/Grid";
 import { useEffect, useState } from "react";
-import { useAuth } from "../../components/app/auth/AuthContext";
+import { useAuth } from "../../components/app/Auth/AuthContext";
 import Button from "../../components/ui/Button";
 import FileInput from "../../components/ui/FileInput";
+import { API_URL } from "../../config/api";
 
 export interface User{
     id: number,
@@ -73,7 +74,7 @@ export default function Profile() {
     try {
       setSavingProfile(true);
 
-      const res = await fetch("http://localhost:8000/me", {
+      const res = await fetch(`${API_URL}/me`, {
         method: "PATCH",
         credentials: "include",
         headers: {
@@ -105,7 +106,7 @@ export default function Profile() {
     }
     try {
       setSavingProfile(true);
-      const createUploadRes = await fetch("http://localhost:8000/uploads/pfp", {
+      const createUploadRes = await fetch(`${API_URL}/uploads/pfp`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -135,7 +136,7 @@ export default function Profile() {
         throw new Error("Failed to upload file to S3");
       }
 
-      const completeRes = await fetch("http://localhost:8000/uploads/pfp/complete", {
+      const completeRes = await fetch(`${API_URL}/uploads/pfp/complete`, {
         method: "POST",
         credentials: "include",
         headers: {
@@ -176,7 +177,7 @@ export default function Profile() {
       const user_id = Number(userID);
       console.log(user_id);
       try {
-        const userResult = await fetch(`http://localhost:8000/users/${user_id}`);
+        const userResult = await fetch(`${API_URL}/users/${user_id}`);
         const userData = await userResult.json();
         console.log(userData);
         if(!userResult.ok || !userData) {
@@ -186,7 +187,7 @@ export default function Profile() {
         setUser(userData)
         setNicknameInput(userData.nickname || "");
 
-        const postResult = await fetch(`http://localhost:8000/posts/${user_id}`);
+        const postResult = await fetch(`${API_URL}/posts/${user_id}`);
         const posts: Post[] = await postResult.json();
         {/* need to change post backend to store more songs */}
         const postAndSongs = await Promise.all(
@@ -199,7 +200,7 @@ export default function Profile() {
             ].filter((id): id is number => id !== null && id !== undefined);
 
             const songPromises = songIDs.map((id) =>
-              fetch(`http://localhost:8000/songs/${id}`).then((res) => res.json())
+              fetch(`${API_URL}/songs/${id}`).then((res) => res.json())
             );
 
             const songs = await Promise.all(songPromises);
@@ -328,6 +329,7 @@ export default function Profile() {
               (PostWithSongs.map(({post, songs}) => (
                 <Transition
                   key={post.id}
+                  postId={post.id}
                   songs={songs}
                   userAvatarSrc={user?.profile_img_url || "/default-avatar.jpg"}
                   userName={`${user.nickname}`}

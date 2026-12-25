@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import debounce from "lodash.debounce";
 import TextInput from "../../../components/ui/TextInput";
+import { API_URL } from "../../../config/api";
 
 export interface Song {
   id: number;
@@ -35,7 +36,7 @@ export default function TrackSearchInput({ label, value, onChange, onSelect }: P
     }
     try {
       const res = await fetch(
-        `http://localhost:8000/soundcloud/search?query=${encodeURIComponent(query)}`
+        `${API_URL}/soundcloud/search?query=${encodeURIComponent(query)}`
       );
       const data: SoundCloudTrack[] = await res.json();
       setResults(data);

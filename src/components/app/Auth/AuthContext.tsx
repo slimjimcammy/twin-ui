@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { API_URL } from "../../../config/api";
 
 const clientID = "499106697903-doporbmj6p4quj7umsqci4fvh81teiu1.apps.googleusercontent.com"
 interface AuthContextType {
@@ -6,7 +7,7 @@ interface AuthContextType {
   user: any | null;
   loading: boolean;
   loginWithGoogle: () => void;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -14,7 +15,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   loginWithGoogle: () => {},
-  logout: () => {},
+  logout: async () => {},
 });
 
 export const useAuth = () => useContext(AuthContext);
@@ -27,7 +28,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
    useEffect(() => {
     (async () => {
     try {
-      const res = await fetch("http://localhost:8000/me", {
+      const res = await fetch(`${API_URL}/me`, {
         credentials: "include",
       });
 
@@ -52,12 +53,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   
 
   const loginWithGoogle = () => {
-  console.log("chin")
   if (window.google) {
-    google.accounts.id.initialize({
+    window.google.accounts.id.initialize({
       client_id: clientID,
-      callback: async (response: any) => {
-        const res = await fetch('http://localhost:8000/auth/google', {
+      callback: async (response) => {
+        const res = await fetch(`${API_URL}/auth/google`, {
           method: 'POST',
           credentials: 'include',
           headers: {
@@ -78,13 +78,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       },
     });
 
-    google.accounts.id.prompt();
+    window.google.accounts.id.prompt();
   } else {
     console.error("Google script not loaded.");
   }
 }
 
   const logout = async () => {
+    // Only the server can remove the httpOnly login cookie.
+    try {
+      const res = await fetch(`${API_URL}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error(`Logout failed: ${res.status}`);
+    } catch (err) {
+      console.error(err);
+      alert("Could not log you out. Please try again.");
+      return;
+    }
     setUser(null);
     setIsAuthenticated(false);
   };

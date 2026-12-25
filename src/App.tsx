@@ -6,10 +6,10 @@ import ThemeProvider from "./theme/ThemeProvider";
 import { defaultTheme } from "./theme/utils/defaultTheme";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Record from "./pages/Record";
-import Login from "./pages/Login";
+import Login from "./pages/login";
 import Profile from "./pages/profile/Profile";
 import TestVisualizer from "./pages/TestVisualizer";
-import { AuthProvider } from "./components/app/auth/AuthContext";
+import { AuthProvider } from "./components/app/Auth/AuthContext";
 export default function App() {
   return (
     <AuthProvider>

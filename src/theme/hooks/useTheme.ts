@@ -1,33 +1,22 @@
 import { createContext, useContext } from "react";
 
+type Tokens<K extends string> = Record<K, string>;
+
 export type Theme = {
-  palette: {
-    text: {
-      default: "#F5F6FA";
-      dimmed: "#8B93A8";
-      dark: "#212732";
-    };
-    background: {
-      dark: "#05070A";
-      dimmed: "#343B4C";
-      light: "#F5F6FA";
-      success: "#4CAF50";
-      error: "#F44336";
-    };
+  text: {
+    font: Tokens<"default" | "header">;
+    size: Tokens<"h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "span" | "caption">;
+    weight: Tokens<"thin" | "light" | "default" | "bold">;
   };
-  border: {
-    dimmed: string;
-    light: string;
+  color: {
+    text: Tokens<"default" | "dimmed" | "dark">;
+    background: Tokens<"dark" | "dimmed" | "light" | "success" | "error">;
   };
-  animation: {
-    quick: string;
-    standard: string;
-    slow: string;
-  };
-  shadow: {
-    glow: string;
-    levitate: string;
-  };
+  border: Tokens<"dimmed" | "light">;
+  radius: Tokens<"sm" | "md" | "lg" | "round">;
+  padding: Tokens<"sm" | "md" | "lg" | "xl">;
+  animation: Tokens<"quick" | "standard" | "slow">;
+  shadow: Tokens<"glow" | "levitate">;
 };
 
 type ThemeContextType = {

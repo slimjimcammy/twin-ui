@@ -5,7 +5,7 @@ import Button from "../../ui/Button";
 export interface ButtonConsoleItemProps {
   children: React.ReactNode;
   className?: string;
-  variant?: "primary" | "secondary" | "tertiary";
+  variant?: "primary" | "secondary";
 }
 
 export default function ButtonConsoleItem({
