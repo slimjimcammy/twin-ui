@@ -7,7 +7,7 @@ import Textarea from "../components/ui/Textarea";
 import Widget from "../components/layout/Widget";
 import Image from "../components/ui/Image";
 import { Flex } from "../components/layout/Flex";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import "../index.css"
 import { useAuth } from "../components/app/Auth/AuthContext";
 import TrackSearchInput, { type Song } from "./view-transition/components/SongSearchDropdown";
@@ -24,6 +24,18 @@ const postJson = (path: string, body: unknown) =>
     body: JSON.stringify(body),
   });
 
+// Serato starts before the capture and both stop together, so any extra audio
+// is the gap at the start. Null means the lengths don't fit together.
+const getCaptureDelay = (
+  audioSeconds: number | null,
+  captureSeconds: number | null
+) => {
+  if (audioSeconds === null || captureSeconds === null) return null;
+  const gap = audioSeconds - captureSeconds;
+  // Nobody stops both at the exact same moment, so allow a small overlap.
+  return gap < -1 ? null : Math.max(gap, 0);
+};
+
 export default function Record() {
   const [midiConnected, setMidiConnected] = useState(false);
   const[isRecording, setIsRecording] = useState(false);
@@ -34,8 +46,33 @@ export default function Record() {
   const [description, setDescription] = useState("");
   const midiEventsRef = useRef<MidiLogEvent[]>([]);
   const captureStartRef = useRef<number | null>(null);
-  const [captureDelay, setCaptureDelay] = useState("0");
+  const [captureSeconds, setCaptureSeconds] = useState<number | null>(null);
+  const [audioSeconds, setAudioSeconds] = useState<number | null>(null);
+  // What the user typed in "Adjust timing", or null to use the calculated gap.
+  const [typedDelay, setTypedDelay] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const calculatedDelay = getCaptureDelay(audioSeconds, captureSeconds);
+  const captureDelay = typedDelay ? Number(typedDelay) : calculatedDelay;
+  const lengthsMismatch =
+    audioSeconds !== null && captureSeconds !== null && calculatedDelay === null;
+
+  useEffect(() => {
+    setAudioSeconds(null);
+    setTypedDelay(null);
+    if (!audioFile) return;
+    const url = URL.createObjectURL(audioFile);
+    const audio = new Audio();
+    audio.preload = "metadata";
+    audio.onloadedmetadata = () => {
+      if (Number.isFinite(audio.duration)) setAudioSeconds(audio.duration);
+    };
+    audio.src = url;
+    return () => {
+      audio.onloadedmetadata = null;
+      URL.revokeObjectURL(url);
+    };
+  }, [audioFile]);
 
 
 
@@ -44,6 +81,10 @@ export default function Record() {
     if (!isRecordingRef.current) {
       midiEventsRef.current = [];
       captureStartRef.current = Date.now();
+      setCaptureSeconds(null);
+      setTypedDelay(null);
+    } else if (captureStartRef.current !== null) {
+      setCaptureSeconds((Date.now() - captureStartRef.current) / 1000);
     }
     isRecordingRef.current = !isRecordingRef.current;
     setIsRecording(isRecordingRef.current);
@@ -76,7 +117,7 @@ export default function Record() {
       captureStartRef.current === null
         ? null
         : new Date(
-            captureStartRef.current - (Number(captureDelay) || 0) * 1000
+            captureStartRef.current - (captureDelay ?? 0) * 1000
           ).toISOString();
     const jsonRes = await fetch(json.upload_url, {
       method: "PUT",
@@ -128,6 +169,12 @@ export default function Record() {
     }
     if (isRecordingRef.current) {
       alert("Please stop recording before posting.");
+      return;
+    }
+    if (lengthsMismatch && captureDelay === null) {
+      alert(
+        "Your audio is shorter than your capture. Please fill in Adjust timing before posting."
+      );
       return;
     }
 
@@ -280,15 +327,14 @@ const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
             <Text variant="caption" weight="thin" color="dimmed">
               (and start DJ-ing!)
             </Text>
-            <TextInput
-              label="Seconds between steps 3 and 4"
-              type="number"
-              step="0.1"
-              padding="sm"
-              value={captureDelay}
-              onChange={(e) => setCaptureDelay(e.target.value)}
-              helperText="Keeps the deck in time with your audio"
-            />
+          </Flex>
+          <Flex direction="column" gap="xs">
+            <Text variant="h6" font="default">
+              5. Stop Serato and the capture together
+            </Text>
+            <Text variant="caption" weight="thin" color="dimmed">
+              (Keeps the deck in time with your audio)
+            </Text>
           </Flex>
             <Button
               variant="secondary"
@@ -303,6 +349,21 @@ const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
             <Text variant="caption" weight="thin"> {isRecording? "Currently Recording..." : "Not Currently Recording..."}
               
             </Text>
+            <TextInput
+              label="Adjust timing (optional)"
+              type="number"
+              step="0.1"
+              padding="sm"
+              variant={lengthsMismatch && captureDelay === null ? "error" : "default"}
+              value={typedDelay ?? calculatedDelay?.toFixed(1) ?? ""}
+              onChange={(e) => setTypedDelay(e.target.value)}
+              onBlur={() => typedDelay === "" && setTypedDelay(null)}
+              helperText={
+                lengthsMismatch
+                  ? "Your audio is shorter than your capture. Enter the seconds between steps 3 and 4."
+                  : "Seconds between steps 3 and 4. Filled in once you record and choose your audio."
+              }
+            />
         </Widget>
         <Flex height="stretch" width="stretch">
           <Flex direction="column" width="stretch">
