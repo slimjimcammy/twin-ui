@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { API_URL } from "../../../config/api";
 
-const clientID = "499106697903-doporbmj6p4quj7umsqci4fvh81teiu1.apps.googleusercontent.com"
+const clientID = "47435580368-kun141bomp4u15kh3lca2o6c28dkisol.apps.googleusercontent.com"
 interface AuthContextType {
   isAuthenticated: boolean;
   user: any | null;
