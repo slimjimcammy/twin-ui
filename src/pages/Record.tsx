@@ -8,6 +8,7 @@ import Widget from "../components/layout/Widget";
 import Image from "../components/ui/Image";
 import { Flex } from "../components/layout/Flex";
 import { useEffect, useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import "../index.css"
 import { useAuth } from "../components/app/Auth/AuthContext";
 import TrackSearchInput, { type Song } from "./view-transition/components/SongSearchDropdown";
@@ -41,6 +42,7 @@ export default function Record() {
   const[isRecording, setIsRecording] = useState(false);
   const isRecordingRef = useRef(false);
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
   const [transitionName, setTransitionName] = useState("");
   const [audioFile, setAudioFile] = useState<File | null>(null);
   const [description, setDescription] = useState("");
@@ -181,7 +183,8 @@ export default function Record() {
     setSubmitting(true);
     try {
       await uploadPost(audioFile);
-      alert("Upload done");
+      // Newest posts come first there, so the new one is at the top.
+      navigate("/for-you");
     } catch (error) {
       console.error("Posting failed", error);
       alert(

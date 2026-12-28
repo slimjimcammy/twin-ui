@@ -69,6 +69,7 @@ export default function Profile() {
   const [PostWithSongs, setPostWithSongs] = useState<PostWithSongs[]>([]);
   const [nicknameInput, setNicknameInput] = useState("");
   const [selectedPfpFile, setSelectedPfpFile] = useState<File | null>(null);
+  const [pfpPreviewUrl, setPfpPreviewUrl] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
   const isOwnProfile = currentUser?.id === Number(userID);
 
@@ -172,6 +173,17 @@ export default function Profile() {
     }
   };
 
+  // Show the chosen photo before it is uploaded.
+  useEffect(() => {
+    if (!selectedPfpFile) return;
+    const url = URL.createObjectURL(selectedPfpFile);
+    setPfpPreviewUrl(url);
+    return () => {
+      setPfpPreviewUrl(null);
+      URL.revokeObjectURL(url);
+    };
+  }, [selectedPfpFile]);
+
   useEffect(() => {
     const fetchData = async () => {
       console.log(user?.id)
@@ -249,7 +261,7 @@ export default function Profile() {
         <Flex direction="column" align="center" className="mb-4">
           <ProfileCard
             name={`${user?.nickname}`}
-            avatarSrc={user?.profile_img_url || avatarSrc}
+            avatarSrc={pfpPreviewUrl || user?.profile_img_url || avatarSrc}
             followerCount={followerCount}
           />
         </Flex>
@@ -283,7 +295,7 @@ export default function Profile() {
 
                 <FileInput
                   label="Upload profile picture"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
                   onChange={(e) => {
                     const file = e.target.files?.[0] || null;
                     console.log("selected file:", file);
@@ -301,6 +313,7 @@ export default function Profile() {
               variant="secondary"
               size="sm"
               disabled={!selectedPfpFile || savingProfile}
+              className="disabled:opacity-40 disabled:pointer-events-none"
             >
               Upload profile picture
             </Button>
