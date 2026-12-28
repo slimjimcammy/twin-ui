@@ -181,7 +181,6 @@ export default function Profile() {
       try {
         const userResult = await fetch(`${API_URL}/users/${user_id}`);
         const userData = await userResult.json();
-        console.log(userData);
         if(!userResult.ok || !userData) {
           setUser(null);
           return;
@@ -339,8 +338,8 @@ export default function Profile() {
                   description={post.description}
                   likes={post.likes}
                   likedByMe={post.liked_by_me}
-                  comments={0}
-                  shares={post.shares}
+                  // comments={0}
+                  // shares={post.shares}
                 />
               )))}
             </Grid>

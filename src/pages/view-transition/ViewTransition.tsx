@@ -186,7 +186,7 @@ export default function ViewTransition() {
       liked,
       onLike: toggleLike,
       // comments: post?.comments ?? 0,
-      shares: post?.shares ?? 0,
+      // shares: post?.shares ?? 0,
     },
     title: post?.transition_name ?? "",
     description: post?.description ?? "",

@@ -1,0 +1,21 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# The browser calls the backend through this site's own address, so the login
+# cookie belongs to the site and browsers don't block it.
+[build.environment]
+  VITE_API_URL = "/api"
+
+# Change this address if Render gives the backend a different one.
+[[redirects]]
+  from = "/api/*"
+  to = "https://twin-api.onrender.com/:splat"
+  status = 200
+  force = true
+
+# Every other address loads the app, so links like /posts/6 survive a refresh.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

@@ -123,8 +123,8 @@ export default function ForYou() {
                 description={post.description ?? ""}
                 likes={post.likes}
                 likedByMe={post.liked_by_me}
-                comments={post.comments}
-                shares={post.shares}
+                // comments={post.comments}
+                // shares={post.shares}
               />
             ))}
           </Grid>

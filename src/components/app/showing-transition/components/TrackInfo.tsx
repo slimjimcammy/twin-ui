@@ -9,7 +9,7 @@ type SocialCounts = {
   liked: boolean;
   onLike: () => void;
   // comments: number;
-  shares: number;
+  // shares: number;
 };
 
 export type TrackInfoProps = {
@@ -70,23 +70,23 @@ export function TrackInfo({ user, socials, title, description }: TrackInfoProps)
             //   variant: "primary",
             //   size: "sm",
             // },
-            {
-              children: (
-                <Flex direction="row" gap="sm" align="center">
-                  <img
-                    src="/share.svg"
-                    alt="Share"
-                    className="brightness-0 invert"
-                    style={{ width: 24, height: 24 }}
-                  />
-                  <Text variant="p" color="default" font="default">
-                    {socials.shares}
-                  </Text>
-                </Flex>
-              ),
-              variant: "primary",
-              size: "sm",
-            },
+            // {
+            //   children: (
+            //     <Flex direction="row" gap="sm" align="center">
+            //       <img
+            //         src="/share.svg"
+            //         alt="Share"
+            //         className="brightness-0 invert"
+            //         style={{ width: 24, height: 24 }}
+            //       />
+            //       <Text variant="p" color="default" font="default">
+            //         {socials.shares}
+            //       </Text>
+            //     </Flex>
+            //   ),
+            //   variant: "primary",
+            //   size: "sm",
+            // },
           ]}
         />
       </Flex>

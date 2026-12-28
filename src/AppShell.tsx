@@ -146,7 +146,6 @@ export default function AppShell({ children }: AppShellProps) {
                   // eventually get logic of getting user id
                   onClick: () => 
                     {
-                      console.log("User:", user);
                       navigate(`/profile/${user?.id}`)
                 }
                 },

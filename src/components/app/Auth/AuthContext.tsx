@@ -34,7 +34,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (res.ok) {
         const data = await res.json();
-        console.log("auto login response:", data);
         setUser(data);
         setIsAuthenticated(true);
       } else {
@@ -67,7 +66,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
         if (res.ok) {
         const data = await res.json();
-        console.log("google response:", data);
         setUser(data);
         setIsAuthenticated(true);
       } else {

@@ -17,8 +17,8 @@ export interface TransitionProps {
   description: string;
   likes: number;
   likedByMe: boolean;
-  comments: number;
-  shares: number;
+  // comments: number;
+  // shares: number;
 }
 
 export default function Transition({
@@ -30,8 +30,8 @@ export default function Transition({
   description,
   likes,
   likedByMe,
-  comments,
-  shares,
+  // comments,
+  // shares,
 }: TransitionProps) {
   const navigate = useNavigate();
   const like = useLike(postId, likes, likedByMe);
@@ -68,8 +68,8 @@ export default function Transition({
           likes={like.likes}
           liked={like.liked}
           onLike={like.toggleLike}
-          comments={comments}
-          shares={shares}
+          // comments={comments}
+          // shares={shares}
         />
       </Flex>
     </Widget>
