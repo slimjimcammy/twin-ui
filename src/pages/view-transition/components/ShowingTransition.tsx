@@ -2,7 +2,8 @@ import { Flex } from "../../../components/layout/Flex";
 import { SeekBar } from "../../../components/ui/SeekBar";
 import { PlayerHeader } from "../../../components/app/showing-transition/components/PlayerHeader";
 import { PlayerControls } from "../../../components/app/showing-transition/components/PlayerControls";
-import { useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
+import { track } from "../../../config/analytics";
 import {
   TrackInfo,
   type TrackInfoProps,
@@ -29,6 +30,7 @@ export default function ShowingTransition({
   const [isPlayingSong, setIsPlayingSong] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const countedPlayRef = useRef<string | undefined>(undefined);
 
   function togglePause() {
     const audio = audioRef.current;
@@ -57,6 +59,14 @@ export default function ShowingTransition({
     setCurrentTime(time);
   }
 
+  function handlePlay() {
+    setIsPlayingSong(true);
+    // Pausing and resuming is still one play.
+    if (countedPlayRef.current === audioSrc) return;
+    countedPlayRef.current = audioSrc;
+    track("transition_played");
+  }
+
   const fromArtist = artists[0];
   const toArtist = artists[artists.length - 1];
   const middleArtists = artists.slice(1, -1);
@@ -81,7 +91,7 @@ export default function ShowingTransition({
             setCurrentTime(audioRef.current.currentTime);
           }
         }}
-        onPlay={() => setIsPlayingSong(true)}
+        onPlay={handlePlay}
         onPause={() => setIsPlayingSong(false)}
         onEnded={() => setIsPlayingSong(false)}
       />

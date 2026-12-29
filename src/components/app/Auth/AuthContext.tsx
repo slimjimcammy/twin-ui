@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { API_URL } from "../../../config/api";
+import { forgetUser, identifyUser, track } from "../../../config/analytics";
 
 const clientID = "47435580368-kun141bomp4u15kh3lca2o6c28dkisol.apps.googleusercontent.com"
 interface AuthContextType {
@@ -34,6 +35,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (res.ok) {
         const data = await res.json();
+        identifyUser(data.id);
         setUser(data);
         setIsAuthenticated(true);
       } else {
@@ -66,6 +68,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
         if (res.ok) {
         const data = await res.json();
+        identifyUser(data.id);
+        track("signed_in");
         setUser(data);
         setIsAuthenticated(true);
       } else {
@@ -95,6 +99,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       alert("Could not log you out. Please try again.");
       return;
     }
+    forgetUser();
     setUser(null);
     setIsAuthenticated(false);
   };

@@ -16,6 +16,7 @@ import type { MidiLogEvent } from "../components/dj-visualizer";
 import { findController, SUPPORTED_CONTROLLERS } from "../midi/controllerMappings";
 import { createMidiTranslator } from "../midi/translateMidi";
 import { API_URL } from "../config/api";
+import { track } from "../config/analytics";
 
 const postJson = (path: string, body: unknown) =>
   fetch(`${API_URL}${path}`, {
@@ -85,7 +86,9 @@ export default function Record() {
       captureStartRef.current = Date.now();
       setCaptureSeconds(null);
       setTypedDelay(null);
+      track("recording_started");
     } else if (captureStartRef.current !== null) {
+      track("recording_finished");
       setCaptureSeconds((Date.now() - captureStartRef.current) / 1000);
     }
     isRecordingRef.current = !isRecordingRef.current;
@@ -183,6 +186,7 @@ export default function Record() {
     setSubmitting(true);
     try {
       await uploadPost(audioFile);
+      track("post_published");
       // Newest posts come first there, so the new one is at the top.
       navigate("/for-you");
     } catch (error) {

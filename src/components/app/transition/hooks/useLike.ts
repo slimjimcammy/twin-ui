@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { API_URL } from "../../../../config/api";
+import { track } from "../../../../config/analytics";
 import { useAuth } from "../../Auth/AuthContext";
 
 type LikeStatus = {
@@ -37,6 +38,7 @@ export function useLike(postId: number, likes: number, likedByMe: boolean) {
       if (!res.ok) throw new Error(`Like failed: ${res.status}`);
       const saved: LikeStatus = await res.json();
       setStatus({ likes: saved.likes, liked: saved.liked_by_me });
+      if (saved.liked_by_me) track("transition_liked");
     } catch (error) {
       console.error(error);
       alert("Your like could not be saved. Please try again.");

@@ -9,7 +9,7 @@ import { ForumIcon } from "./icons/ForumIcon";
 import { ProfileIcon } from "./icons/ProfileIcon";
 import { RecordIcon } from "./icons/RecordIcon";
 import { SettingsIcon } from "./icons/SettingsIcon";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./components/app/Auth/AuthContext";
 interface AppShellProps {
   children: React.ReactNode;
@@ -42,7 +42,13 @@ export default function AppShell({ children }: AppShellProps) {
         }
         slotCenter={<></>}
         slotRight={
-          !isAuthenticated ? (
+          <Flex direction="row" gap="md" align="center">
+          <Link to="/privacy">
+            <Text variant="caption" color="dimmed">
+              Privacy
+            </Text>
+          </Link>
+          {!isAuthenticated ? (
             <ButtonConsole
               variant="inline"
               orientation="horizontal"
@@ -89,7 +95,8 @@ export default function AppShell({ children }: AppShellProps) {
                 }
               ]}
             />
-          )
+          )}
+          </Flex>
         }
       />
       <Flex

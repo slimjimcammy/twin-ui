@@ -19,6 +19,7 @@
     "lodash.debounce": "^4.0.8",
     "lucide-react": "^0.514.0",
     "multer": "^2.0.1",
+    "posthog-js": "^1.467.14",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-extract-colors": "^1.5.1",

@@ -7,6 +7,7 @@ import { defaultTheme } from "./theme/utils/defaultTheme";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Record from "./pages/Record";
 import Login from "./pages/login";
+import Privacy from "./pages/Privacy";
 import Profile from "./pages/profile/Profile";
 import TestVisualizer from "./pages/TestVisualizer";
 import { AuthProvider } from "./components/app/Auth/AuthContext";
@@ -20,6 +21,7 @@ export default function App() {
             <Route path="/" element={<ForYou />} />
             <Route path="/record" element={<Record />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/privacy" element={<Privacy />} />
             <Route path="/for-you" element={<ForYou />}/>
             <Route path="*" element={<NotFound />} />
             <Route path="/profiles/:profile_id" element={<NotFound/>} />

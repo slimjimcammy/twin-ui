@@ -6,6 +6,8 @@
 # cookie belongs to the site and browsers don't block it.
 [build.environment]
   VITE_API_URL = "/api"
+  # Public PostHog project key. Remove it to turn analytics off.
+  VITE_POSTHOG_KEY = "phc_CVjjh5KKTG3Mwfh8eJnwfNGhnYzy9KyVvzZPcQPfSZLm"
 
 # The backend's address on Render.
 [[redirects]]
