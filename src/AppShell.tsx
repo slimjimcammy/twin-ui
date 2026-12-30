@@ -9,7 +9,7 @@ import { FollowIcon } from "./icons/FollowIcon";
 import { ForumIcon } from "./icons/ForumIcon";
 import { ProfileIcon } from "./icons/ProfileIcon";
 import { RecordIcon } from "./icons/RecordIcon";
-import { SettingsIcon } from "./icons/SettingsIcon";
+// import { SettingsIcon } from "./icons/SettingsIcon";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "./components/app/Auth/AuthContext";
 interface AppShellProps {
@@ -129,6 +129,7 @@ export default function AppShell({ children }: AppShellProps) {
                 {
                   icon: <ForumIcon color="#F5F6FA" />,
                   label: "Forum",
+                  tooltip: "Coming Soon",
                   variant: "tertiary",
                   disabled: true,
                 },
@@ -143,12 +144,12 @@ export default function AppShell({ children }: AppShellProps) {
                   variant: "tertiary",
                   onClick: () => navigate("/record"),
                 },
-                {
-                  icon: <SettingsIcon color="#F5F6FA" />,
-                  label: "Settings",
-                  variant: "tertiary",
-                  disabled: true,
-                },
+                // {
+                //   icon: <SettingsIcon color="#F5F6FA" />,
+                //   label: "Settings",
+                //   variant: "tertiary",
+                //   disabled: true,
+                // },
                 {
                   icon: <ProfileIcon color="#F5F6FA" />,
                   label: "Profile",

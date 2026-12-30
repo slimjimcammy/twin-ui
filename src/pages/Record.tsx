@@ -1,4 +1,7 @@
-import Form, { FormRow } from "../components/ui/Form";
+import { CircleHelp, Circle, Plus, Send, Square, X } from "lucide-react";
+import { Grid } from "../components/layout/Grid";
+import RecordTutorial from "./RecordTutorial";
+import Form from "../components/ui/Form";
 import TextInput from "../components/ui/TextInput";
 import FileInput from "../components/ui/FileInput";
 import { Text } from "../components/ui/Text";
@@ -38,9 +41,12 @@ const getCaptureDelay = (
   return gap < -1 ? null : Math.max(gap, 0);
 };
 
+type Track = { id: string; name: string; song?: Song };
+const emptyTrack = (): Track => ({ id: crypto.randomUUID(), name: "" });
+
 export default function Record() {
   const [midiConnected, setMidiConnected] = useState(false);
-  const[isRecording, setIsRecording] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const isRecordingRef = useRef(false);
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -239,215 +245,138 @@ export default function Record() {
     }
   };
 
-  // Can later put in a filler image when we implement code to get cover image
-  // UH id should be something real
- type TrackPair = {
-  id: string;
-  name: string;
-  image: string;
-  song?: Song;
-};
+  const [trackPairs, setTrackPairs] = useState<Track[]>(() => [emptyTrack(), emptyTrack()]);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const canPost = !submitting && !isRecording && transitionName.trim() && audioFile &&
+    trackPairs.every(track => track.song);
 
-const [trackPairs, setTrackPairs] = useState<TrackPair[]>([
-  { id: crypto.randomUUID(), name: "", image: "beyonce.jpg" },
-  { id: crypto.randomUUID(), name: "", image: "dragons.jpg" },
-]);
-
-  // again, can change img to a filler img we have
-  const addTrack = () => {
-    if (trackPairs.length >= 4) return;
-    const newTrack = {
-        id: crypto.randomUUID(),
-        name: "",
-        image: "beyonce.jpg",
-    }
-    setTrackPairs([...trackPairs, newTrack])
-  }
-  const nameChange = (id: string, newName: string) => {
-    setTrackPairs((prev) => 
-        prev.map((track) => 
-            track.id === id ? {...track, name: newName, song: undefined} : track
-        )
-    )
+  function updateTrack(id: string, name: string, song?: Song) {
+    setTrackPairs(prev => prev.map(track =>
+      track.id === id ? { id, name, song } : track
+    ));
   }
 
-  const removeTrack = (index: number) => {
-    if (trackPairs.length <= 2) return;
-    const updated = trackPairs.filter((_, i) => i !== index)
-    setTrackPairs(updated)
-  }
-
-    
   return (
-    <Flex
-      direction="column"
-      gap="md"
-      className="pl-4 h-full min-h-0 overflow-x-hidden scrollbar pr-4"
-      height="stretch"
-      width="stretch"
-    >
-      <Text variant="h1" weight="bold" font="header">
-        RECORD
-      </Text>
-      <Flex direction="row" gap="md" height="stretch">
-        <Widget
-          direction="column"
-          padding="md"
-          gap="sm"
-          className="min-w-[250px]"
-          height="fit"
-        >
-          <Flex direction="column" gap="xs">
-            <Text variant="h6" font="default">
-              1. Fill Out Form{" "}
-            </Text>
-            <Text variant="caption" weight="thin" color="dimmed">
-              (Fill all required fields)
-            </Text>
-          </Flex>
-          <Flex direction="column" gap="xs">
-            <Text variant="h6" font="default">
-              2. Connect MIDI device{" "}
-            </Text>
-            <Button
-              variant="secondary"
-              onClick={handleMIDIConnect}
-              size="sm"
-
-              className="mx-0 px-0"
-            >
-              ConnectMIDI
-            </Button>
-          </Flex>
-          <Flex direction="column" gap="xs">
-            <Text variant="h6" font="default">
-              3. Hit record on Serato
-            </Text>
-            <Text variant="caption" weight="thin" color="dimmed">
-              (Button on X deck, on the Y)
-            </Text>
-          </Flex>
-          <Flex direction="column" gap="xs">
-            <Text variant="h6" font="default">
-              4. Press capture here
-            </Text>
-            <Text variant="caption" weight="thin" color="dimmed">
-              (and start DJ-ing!)
-            </Text>
-          </Flex>
-          <Flex direction="column" gap="xs">
-            <Text variant="h6" font="default">
-              5. Stop Serato and the capture together
-            </Text>
-            <Text variant="caption" weight="thin" color="dimmed">
-              (Keeps the deck in time with your audio)
-            </Text>
-          </Flex>
-            <Button
-              variant="secondary"
-              size="sm"
-              disabled={!midiConnected}
-              className={`transition-all duration-250 mx-0 ${midiConnected ? "bg-success opacity-50" : "bg-error opacity-30"} 
-              ${!isRecording && midiConnected  ? "opacity-100" : ""}`}
-              onClick={handleRecord}
-            >
-                {isRecording? "Stop Recording" : "Record"} 
-            </Button>
-            <Text variant="caption" weight="thin"> {isRecording? "Currently Recording..." : "Not Currently Recording..."}
-              
-            </Text>
-            <TextInput
-              label="Adjust timing (optional)"
-              type="number"
-              step="0.1"
-              padding="sm"
-              variant={lengthsMismatch && captureDelay === null ? "error" : "default"}
-              value={typedDelay ?? calculatedDelay?.toFixed(1) ?? ""}
-              onChange={(e) => setTypedDelay(e.target.value)}
-              onBlur={() => typedDelay === "" && setTypedDelay(null)}
-              helperText={
-                lengthsMismatch
-                  ? "Your audio is shorter than your capture. Enter the seconds between steps 3 and 4."
-                  : "Seconds between steps 3 and 4. Filled in once you record and choose your audio."
-              }
-            />
-        </Widget>
-        <Flex height="stretch" width="stretch">
-          <Flex direction="column" width="stretch">
-            <Form className="w-full" onSubmit={handleSubmit}>
-              <FormRow gap="md">
-                <TextInput
-                  label="Transition name"
-                  className="flex-1"
-                  required
-                  value={transitionName}
-                  onChange={(e) => setTransitionName(e.target.value)}
-                />
-                <FileInput
-                  label="Audio"
-                  accept="audio/mpeg,.mp3"
-                  onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
-                  valueLabel={audioFile?.name}
-                  buttonProps={{
-                    variant: "secondary",
-                    size: "sm",
-                  }}
-                />
-              </FormRow>
-                <Textarea label="Description" value={description} onChange={(e) => setDescription(e.target.value)} />
-              <Flex
-                    direction={trackPairs.length > 2 ? "column" : "row"}
-                    gap="sm"
-                    justify={trackPairs.length > 2 ? "start" : "evenly"}
-               >
-                    {trackPairs.map((track, i) => (
-                    <Flex key={track.id}  direction="column" gap="xs" className="w-full">
-                        <FormRow>
-                        <TrackSearchInput
-                          label={`Track ${i + 1}`}
-                          value={track.name}
-                          onChange={(val) => nameChange(track.id, val)}
-                          onSelect={(song) => {
-                            setTrackPairs((prev) =>
-                              prev.map((t) =>
-                                t.id === track.id
-                                  ? {
-                                      ...t,
-                                      name: `${song.title} - ${song.artist_name}`,
-                                      // SoundCloud's default "large" cover is only 100px wide.
-                                      image: song.album_cover_img_url.replace("-large", "-t500x500"),
-                                      song
-                                    }
-                                  : t
-                              )
-                            );
-                          }}
-                        />
-                        <Button type="button" onClick={() => removeTrack(i)} size='sm' className="bg-light text-error relative mt-7">
-                            x
-                        </Button>
-                        </FormRow>
-                        <Widget className={`${trackPairs.length > 2 ? "w-1/7" : "w-1/2"} aspect-square relative overflow-hidden mx-auto`} padding="sm">
-                        <Image
-                            src={track.image}
-                            alt={`Album Cover ${trackPairs.indexOf(track) + 1}`}
-                            className="absolute inset-0 w-full object-cover"
-                        />
-                        </Widget>
-                    </Flex>
-                    ))}
-                </Flex>
-                <Button type='button' className="bg-light" onClick={addTrack} size='sm' >
-                    Add Song
+    <Flex direction="column" width="stretch" height="stretch" className="min-w-0 min-h-0 md:pl-md">
+      <div id="record-scroll" className="scrollbar min-h-0 flex-1 overflow-y-auto px-sm pb-md">
+        <Text variant="h1" weight="bold" font="header" className="mb-sm">RECORD</Text>
+        <Form onSubmit={handleSubmit}>
+          <Grid cols="sidebar" spacing="md" align="start">
+            <Widget direction="column" padding="md" gap="md" className="min-w-0">
+              <Flex direction="column" gap="xs">
+                <Text variant="h6" weight="bold">1. Set up your transition</Text>
+                <Text variant="p2" color="dimmed">Name your mix and list tracks in order.</Text>
+              </Flex>
+              <Flex id="record-midi" direction="column" gap="sm">
+                <Text variant="h6" weight="bold">2. Connect your controller</Text>
+                <Button type="button" variant="secondary" size="sm"
+                  align="none" disabled={isRecording} onClick={handleMIDIConnect}>
+                  {midiConnected ? "MIDI connected" : "Connect MIDI"}
                 </Button>
-              {/*Eventual code to enable the button based on required forms (ref?) */}
-              <Button size="md" type="submit" disabled={submitting || !transitionName || !audioFile || trackPairs.some(t => !t.song)} className="bg-light">
-                POST
+              </Flex>
+              <Flex id="record-serato" direction="column" gap="xs">
+                <Text variant="h6" weight="bold">3. Start recording in Serato</Text>
+                <Text variant="p2" color="dimmed">Press Record in the REC panel.</Text>
+              </Flex>
+              <Flex id="record-capture" direction="column" gap="sm">
+                <Text variant="h6" weight="bold">4. Capture your moves</Text>
+                <Button type="button" variant="outline" width="stretch" disabled={!midiConnected}
+                  onClick={handleRecord}>
+                  <Flex align="center" justify="center" gap="sm">
+                    {isRecording ? <Square size={14} className="fill-error text-error" /> :
+                      <Circle size={14} className="fill-error text-error" />}
+                    {isRecording ? "Stop capture" : "Start capture"}
+                  </Flex>
+                </Button>
+                <Text variant="caption" color="dimmed">
+                  {isRecording ? "Capturing MIDI movements…" : captureSeconds !== null
+                    ? `Captured ${captureSeconds.toFixed(1)} seconds of MIDI`
+                    : midiConnected ? "Ready to capture MIDI." : "Connect MIDI to enable capture."}
+                </Text>
+              </Flex>
+              <Flex id="record-stop" direction="column" gap="xs">
+                <Text variant="h6" weight="bold">5. Stop both recordings</Text>
+                <Text variant="p2" color="dimmed">Stop both at once to keep them in sync.</Text>
+              </Flex>
+              <div id="record-timing" className="border-t border-line pt-sm">
+                <TextInput label="Adjust timing (optional)" aria-label="Adjust timing in seconds"
+                  type="number" step="0.1" padding="sm" placeholder="Seconds"
+                  variant={lengthsMismatch && captureDelay === null ? "error" : "default"}
+                  value={typedDelay ?? calculatedDelay?.toFixed(1) ?? ""}
+                  onChange={(e) => setTypedDelay(e.target.value)}
+                  onBlur={() => typedDelay === "" && setTypedDelay(null)}
+                  helperText={lengthsMismatch
+                    ? "Audio is shorter than capture. Enter the delay between steps 3 and 4."
+                    : "Calculated from your MP3 and MIDI capture."}
+                />
+              </div>
+            </Widget>
+            <Flex direction="column" gap="md" className="min-w-0 max-lg:contents">
+              <Widget id="record-details" className="max-lg:row-start-1 min-w-0" direction="column" gap="md" padding="md">
+                <Text variant="h5" font="header">Transition details</Text>
+                <TextInput label="Transition name" aria-label="Transition name" required
+                  value={transitionName} onChange={e => setTransitionName(e.target.value)} />
+                <Textarea label="Description (optional)" aria-label="Description" height="sm"
+                  textareaClassName="rounded-md" value={description}
+                  onChange={e => setDescription(e.target.value)} />
+                <Grid cols="two" spacing="md" align="start">
+                  {trackPairs.map((track, i) => (
+                    <Flex key={track.id} direction="column" gap="sm" className="min-w-0">
+                      <Flex gap="sm" align="end">
+                        <TrackSearchInput label={`Track ${i + 1}`} value={track.name}
+                          onChange={value => updateTrack(track.id, value)}
+                          onSelect={song => updateTrack(track.id, song.title, song)} />
+                        {trackPairs.length > 2 && (
+                          <Button type="button" size="centeredSm" rounded="circle"
+                            aria-label={`Remove track ${i + 1}`}
+                            variant="muted" className="shrink-0 mb-xs"
+                            onClick={() => setTrackPairs(prev => prev.filter(t => t.id !== track.id))}>
+                            <X size={16} />
+                          </Button>
+                        )}
+                      </Flex>
+                      {track.song && (
+                        <Flex align="center" gap="sm">
+                          {track.song.album_cover_img_url && (
+                            <Image src={track.song.album_cover_img_url} alt=""
+                              className="w-12 h-12 shrink-0 rounded-md" />
+                          )}
+                          <Text variant="p2" color="dimmed" className="truncate">{track.song.artist_name}</Text>
+                        </Flex>
+                      )}
+                    </Flex>
+                  ))}
+                </Grid>
+                {trackPairs.length < 4 && (
+                  <Button type="button" size="sm" variant="outline" align="none"
+                    onClick={() => setTrackPairs(prev => [...prev, emptyTrack()])}>
+                    <Flex align="center" gap="xs"><Plus size={16} /> Add song</Flex>
+                  </Button>
+                )}
+              </Widget>
+              <Widget id="record-audio" padding="md" direction="column" gap="xs">
+                <Text variant="h5" font="header">Transition audio</Text>
+                <FileInput aria-label="Transition MP3" accept="audio/mpeg,.mp3"
+                  className="items-start"
+                  onChange={e => setAudioFile(e.target.files?.[0] ?? null)}
+                  valueLabel={audioFile?.name} buttonProps={{ variant: "secondary", size: "sm", align: "none" }} />
+                {!audioFile && <Text variant="caption" color="dimmed">Choose your finished MP3 after recording.</Text>}
+              </Widget>
+              <Button id="record-post" type="submit" size="lg" width="stretch" variant="prominent"
+                disabled={!canPost}>
+                <Flex gap="sm" align="center" justify="center">
+                  <Send size={18} /> {submitting ? "Posting…" : "Post transition"}
+                </Flex>
               </Button>
-            </Form>
-          </Flex>
-        </Flex>
-      </Flex>
+            </Flex>
+          </Grid>
+        </Form>
+      </div>
+      <Button type="button" size="sm" variant="muted" align="none" className="mt-sm shrink-0"
+        onClick={() => setTutorialOpen(true)}>
+        <Flex gap="sm" align="center"><CircleHelp size={16} /> Click for tutorial</Flex>
+      </Button>
+      {tutorialOpen && <RecordTutorial onClose={() => setTutorialOpen(false)} />}
     </Flex>
   );
 }

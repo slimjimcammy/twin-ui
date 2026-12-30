@@ -8,23 +8,23 @@ export interface ButtonProps
   className?: string;
 }
 
+const primary = "bg-primary hover:bg-secondary hover:border-transparent transition-all duration-150";
+const secondary = "bg-light text-dark border-transparent hover:bg-subtitle hover:text-light";
+
 const buttonVariants = cva("hover:cursor-pointer", {
   variants: {
     variant: {
-      primary: [
-        "bg-primary",
-        "hover:bg-secondary",
-        "hover:border-transparent",
-        "transition-all",
-        "duration-150",
-      ].join(" "),
-      secondary: [
-        "bg-light",
-        "text-dark",
-        "border-transparent",
-        "hover:bg-subtitle",
-        "hover:text-light",
-      ].join(" "),
+      primary,
+      secondary,
+      outline: [
+        primary, "text-light border border-line",
+        "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-primary",
+      ],
+      muted: [primary, "text-subtitle hover:text-light"],
+      prominent: [
+        secondary, "font-header font-bold",
+        "disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:bg-light disabled:hover:text-dark",
+      ],
       disabled: ["bg-primary", "text-subtitle", "hover:cursor-not-alowed", "opacity-50"],
     },
     width: {
@@ -72,13 +72,14 @@ export default function Button({
   width,
   size,
   rounded,
+  align,
   ...props
 }: ButtonProps) {
   return (
     <button
       {...props}
       className={cn(
-        buttonVariants({ variant, width, size, rounded }),
+        buttonVariants({ variant, width, size, rounded, align }),
         className
       )}
     >

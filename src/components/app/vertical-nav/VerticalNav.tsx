@@ -3,6 +3,7 @@ import { cn } from "../../cn";
 import { Flex } from "../../layout/Flex";
 import Widget from "../../layout/Widget";
 import { Text } from "../../ui/Text";
+import Tooltip from "../../ui/Tooltip";
 import Button from "../../ui/Button";
 
 const verticalNavVariants = cva("relative", {
@@ -32,6 +33,7 @@ interface Action {
   variant: "primary" | "secondary" | "tertiary";
   onClick?: () => void;
   disabled?: boolean;
+  tooltip?: string;
 }
 
 interface Group {
@@ -43,7 +45,7 @@ export interface VerticalNavProps
   extends VariantProps<typeof verticalNavVariants> {
   className?: string;
   groups: Group[];
-  expanded?: Boolean;
+  expanded?: boolean;
 }
 
 export function VerticalNav({
@@ -71,27 +73,33 @@ export function VerticalNav({
               </Text>
             )}
             <Flex direction="column" width={expanded ? "stretch" : "fit"}>
-              {group.actions.map((action, a_index) => (
-                <Button
-                  key={a_index}
-                  width={expanded ? "stretch" : "default"}
-                  className={
-                    expanded ? "w-full h-fit py-md px-lg" : "w-fit p-md h-fit"
-                  }
-                  variant={action.disabled? "disabled" : "primary"}
-                  size={expanded ? "default" : "centeredMd"}
-                  onClick={action.onClick}
-                  
-                >
-                  <Flex direction="row" align="center" gap="md">
-                    {action.icon}
-                    {expanded && (
-                      <Text color="default" variant="p" weight="light">
-                        {action.label}
-                      </Text>
-                    )}
-                  </Flex>
-                </Button>
+              {group.actions.map((action) => (
+                <Tooltip key={action.label} label={action.tooltip}>
+                  {(trigger) => (
+                    <Button
+                      {...trigger}
+                      width={expanded ? "stretch" : "default"}
+                      className={
+                        expanded ? "w-full h-fit py-md px-lg" : "w-fit p-md h-fit"
+                      }
+                      variant={action.disabled ? "disabled" : "primary"}
+                      size={expanded ? "default" : "centeredMd"}
+                      onClick={(event) => {
+                        trigger.onClick?.(event);
+                        action.onClick?.();
+                      }}
+                    >
+                      <Flex direction="row" align="center" gap="md">
+                        {action.icon}
+                        {expanded && (
+                          <Text color="default" variant="p" weight="light">
+                            {action.label}
+                          </Text>
+                        )}
+                      </Flex>
+                    </Button>
+                  )}
+                </Tooltip>
               ))}
             </Flex>
           </Flex>

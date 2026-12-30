@@ -12,6 +12,7 @@ const gridVariants = cva("grid", {
   variants: {
     cols: {
       one: "grid-cols-1",
+      sidebar: "grid-cols-1 lg:grid-cols-[var(--container-sidebar)_minmax(0,1fr)]",
       two: "grid-cols-1 sm:grid-cols-2",
       three: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
       four: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",

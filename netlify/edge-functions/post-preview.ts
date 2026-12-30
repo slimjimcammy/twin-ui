@@ -45,7 +45,10 @@ export default async (
     <meta name="twitter:card" content="summary_large_image" />
   </head>`;
 
-  const html = (await page.text()).replace("</head>", () => tags);
+  // Keep a single title and image so preview clients never pick the default logo first.
+  const html = (await page.text())
+    .replace(/<meta\b[^>]*\bdata-default-preview\b[^>]*>/gi, "")
+    .replace("</head>", () => tags);
   const headers = new Headers(page.headers);
   headers.delete("content-length");
   headers.delete("etag");

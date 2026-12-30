@@ -1,6 +1,6 @@
 import { Flex } from "../layout/Flex";
 import { Text } from "./Text";
-import Button from "./Button";
+import Button, { type ButtonProps } from "./Button";
 import { useRef } from "react";
 
 export interface FileInputProps
@@ -10,10 +10,7 @@ export interface FileInputProps
   > {
   label?: string;
   helperText?: string;
-  buttonProps?: {
-    variant?: "primary" | "secondary";
-    size?: "sm" | "md" | "lg";
-  };
+  buttonProps?: Pick<ButtonProps, "variant" | "size" | "align">;
   valueLabel?: string;
   className?: string;
 }
@@ -36,16 +33,16 @@ export default function FileInput({
         className="hidden"
         {...inputProps}
       />
-      <Button 
+      <Button
         type="button"
-        onClick={() =>  {
-          console.log("clicked");
-          fileInputRef.current?.click() }} {...buttonProps} >
+        onClick={() => fileInputRef.current?.click()}
+        {...buttonProps}
+      >
         Choose File
       </Button>
 
       {valueLabel && (
-        <Text variant="caption" color="dimmed">
+        <Text variant="caption" color="dimmed" className="max-w-full wrap-anywhere">
           {valueLabel}
         </Text>
       )}

@@ -29,7 +29,7 @@ export function TransitionActions({
           {
             children: (
               <Flex direction="row" gap="sm" align="center">
-                <HeartIcon color={liked ? "#f44336" : "#f5f6fa"} size={16} />
+                <HeartIcon liked={liked} size={16} />
                 <Text variant="strong" color="default" font="header">
                   {likes}
                 </Text>

@@ -63,5 +63,7 @@ body {
   --spacing-lg: 2rem;
   --spacing-xl: 4rem;
 
+  --container-sidebar: 19rem;
+  --shadow-spotlight: 0 0 0 200vmax rgb(0 0 0 / 78%);
   --shadow-glow: 0 0 32px 4px rgba(52, 59, 76, 0.15);
 }

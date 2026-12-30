@@ -58,7 +58,7 @@ export function TrackInfo({
                 children: (
                   <Flex direction="row" gap="sm" align="center">
                     <HeartIcon
-                      color={socials.liked ? "#f44336" : "#f5f6fa"}
+                      liked={socials.liked}
                       size={24}
                     />
                     <Text variant="p" color="default" font="default">

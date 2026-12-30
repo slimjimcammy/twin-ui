@@ -43,7 +43,7 @@ export function SongTransitionHeaderList({
             </Text>
           </div>
           <div className="flex items-center gap-xs shrink-0">
-            <HeartIcon color="#949fb7" size={14} />
+            <HeartIcon color="var(--color-subtitle)" size={14} />
             <Text variant="caption" color="dimmed">
               {likes}
             </Text>
