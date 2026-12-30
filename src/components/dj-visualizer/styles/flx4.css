@@ -1320,3 +1320,14 @@
   opacity: 0.58;
   cursor: not-allowed;
 }
+
+/* Phones: a smaller deck, without the side buttons that don't fit beside it */
+@media (max-width: 767px) {
+  .dj-visualizer-shell {
+    --viz-scale: 0.22;
+  }
+
+  .dj-visualizer-shell .visualizer-toolbar {
+    display: none;
+  }
+}

@@ -6,7 +6,8 @@ type AnalyticsEvent =
   | "recording_finished"
   | "post_published"
   | "transition_played"
-  | "transition_liked";
+  | "transition_liked"
+  | "transition_shared";
 
 // Only the live site sets this key, in netlify.toml, so local use sends nothing.
 const POSTHOG_KEY = import.meta.env.VITE_POSTHOG_KEY;

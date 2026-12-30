@@ -1,6 +1,4 @@
-import { Flex } from "../../../components/layout/Flex";
 import { Text } from "../../../components/ui/Text";
-
 import {
   SongTransitionHeaderList,
   type TransitionItem,
@@ -13,17 +11,17 @@ type MoreFromArtistProps = {
 
 export function MoreFromArtist({ title, transitions }: MoreFromArtistProps) {
   return (
-    <Flex
-      direction="column"
-      height="stretch"
-      padding="md"
-      className="w-[50%] min-w-[400px] h-full"
-      gap="md"
-    >
-      <Text variant="h4" weight="bold">
+    <div className="flex flex-col gap-sm border-t border-line p-2">
+      <Text variant="strong" color="dimmed" className="px-2 pt-2 truncate">
         {title}
       </Text>
-      <SongTransitionHeaderList transitions={transitions} />
-    </Flex>
+      {transitions.length === 0 ? (
+        <Text color="dimmed" className="px-2 pb-2">
+          No other transitions yet.
+        </Text>
+      ) : (
+        <SongTransitionHeaderList transitions={transitions} />
+      )}
+    </div>
   );
 }

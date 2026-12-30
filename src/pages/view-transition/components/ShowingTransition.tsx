@@ -19,6 +19,8 @@ type ShowingTransitionProps = {
   trackInfo: TrackInfoProps;
   audioSrc?: string;
   audioRef: RefObject<HTMLAudioElement | null>;
+  /** Seconds to start from, when a shared link has a start time. */
+  startAt?: number;
 };
 
 export default function ShowingTransition({
@@ -26,6 +28,7 @@ export default function ShowingTransition({
   trackInfo,
   audioSrc,
   audioRef,
+  startAt = 0,
 }: ShowingTransitionProps) {
   const [isPlayingSong, setIsPlayingSong] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -76,7 +79,7 @@ export default function ShowingTransition({
     <Flex
       direction="column"
       height="stretch"
-      className="w-full min-w-[500px] gap-3 overflow-y-scroll h-fit border-b-[0.5px] border-solid border-b-[#212732]"
+      className="w-full shrink-0 md:shrink md:min-w-[500px] gap-3 md:overflow-y-scroll h-fit border-b-[0.5px] border-solid border-b-[#212732]"
     >
       <audio
         ref={audioRef}
@@ -84,6 +87,9 @@ export default function ShowingTransition({
         onLoadedMetadata={() => {
           if (audioRef.current) {
             setDuration(audioRef.current.duration);
+            if (startAt > 0 && startAt < audioRef.current.duration) {
+              handleSeek(startAt);
+            }
           }
         }}
         onTimeUpdate={() => {

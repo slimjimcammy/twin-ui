@@ -8,7 +8,7 @@ const SECTIONS = [
   },
   {
     title: "What you post",
-    text: "Your name, nickname, profile picture, transitions, audio, controller recordings and likes are stored so Twin can show them. Anyone who visits the site can see your profile and your posts.",
+    text: "Your name, nickname, profile picture, transitions, audio, controller recordings, likes, comments and the people you follow are stored so Twin can show them. Anyone who visits the site can see your profile, your follower counts, your posts and your comments.",
   },
   {
     title: "How the site is used",

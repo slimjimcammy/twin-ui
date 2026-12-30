@@ -41,24 +41,24 @@ export function PlayerHeader({
 
   return (
     <div style={gradientBackground} className="p-4 rounded-t-lg">
-      <Flex direction="row" justify="between">
-        <Flex direction="row" gap="lg">
-          <Widget className="overflow-hidden">
+      <Flex direction="row" justify="between" className="max-md:gap-sm">
+        <Flex direction="row" className="max-md:flex-col gap-sm md:gap-lg min-w-0 max-md:flex-1 max-md:basis-0">
+          <Widget className="overflow-hidden shrink-0 self-start md:self-center">
             <Image
               src={fromArtist.imageSrc}
               alt={fromArtist.name}
-              className="w-[100px]"
+              className="w-[64px] md:w-[100px]"
             />
           </Widget>
-          <Flex direction="column" justify="center">
-            <Text variant="h6">{fromArtist.name}</Text>
+          <Flex direction="column" justify="center" className="min-w-0">
+            <Text variant="h6" className="truncate">{fromArtist.name}</Text>
             <Text variant="p" weight="thin">
               Artist
             </Text>
           </Flex>
         </Flex>
         {middleArtists.length > 0 && (
-          <Flex direction="column" justify="center" align="center" gap="sm" className="px-4">
+          <Flex direction="column" justify="center" align="center" gap="sm" className="md:px-4">
             {middleArtists.map((artist, index) => (
               <Flex key={index} direction="column" align="center" gap="sm">
 
@@ -70,27 +70,27 @@ export function PlayerHeader({
                     height="stretch"
                   />
                 </Widget>
-                <Text variant="caption" color="dimmed" className="truncate max-w-[180px]">
+                <Text variant="caption" color="dimmed" className="truncate max-w-[90px] md:max-w-[180px]">
                   {artist.name}
                 </Text>
               </Flex>
             ))}
           </Flex>
         )}
-        <Flex direction="row" gap="lg">
-          <Flex direction="column" justify="center">
-            <Text variant="h6" align="right">
+        <Flex direction="row" className="max-md:flex-col-reverse gap-sm md:gap-lg min-w-0 max-md:flex-1 max-md:basis-0 justify-end">
+          <Flex direction="column" justify="center" className="min-w-0">
+            <Text variant="h6" align="right" className="truncate">
               {toArtist.name}
             </Text>
             <Text variant="p" weight="thin" align="right">
               Artist
             </Text>
           </Flex>
-          <Widget className="overflow-hidden">
+          <Widget className="overflow-hidden shrink-0 self-end md:self-center">
             <Image
               src={toArtist.imageSrc}
               alt={toArtist.name}
-              className="w-[100px]"
+              className="w-[64px] md:w-[100px]"
             />
           </Widget>
         </Flex>

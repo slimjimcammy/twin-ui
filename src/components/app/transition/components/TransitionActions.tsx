@@ -1,20 +1,24 @@
 import { Flex } from "../../../layout/Flex";
 import { Text } from "../../../ui/Text";
 import ButtonConsole from "../../button-console/ButtonConsole";
+import { CommentIcon } from "../../../../icons/CommentIcon";
 import { HeartIcon } from "../../../../icons/HeartIcon";
+import { ShareIcon } from "../../../../icons/ShareIcon";
 
 export function TransitionActions({
   likes,
   liked,
   onLike,
-  // comments,
-  // shares,
+  comments,
+  shares,
+  onShare,
 }: {
   likes: number;
   liked: boolean;
   onLike: () => void;
-  // comments: number;
-  // shares: number;
+  comments: number;
+  shares: number;
+  onShare: () => void;
 }) {
   return (
     <Flex direction="row" gap="sm" justify="end" className="p-4 pt-0 mt-auto">
@@ -41,40 +45,36 @@ export function TransitionActions({
             "aria-label": "Like",
             "aria-pressed": liked,
           },
-          // {
-          //   children: (
-          //     <Flex direction="row" gap="sm" align="center">
-          //       <img
-          //         src="/comment.svg"
-          //         alt="Comment"
-          //         className="brightness-0 invert"
-          //         style={{ width: 16, height: 16 }}
-          //       />
-          //       <Text variant="strong" color="default" font="header">
-          //         {comments}
-          //       </Text>
-          //     </Flex>
-          //   ),
-          //   variant: "primary",
-          //   size: "sm",
-          // },
-          // {
-          //   children: (
-          //     <Flex direction="row" gap="sm" align="center">
-          //       <img
-          //         src="/share.svg"
-          //         alt="Share"
-          //         className="brightness-0 invert"
-          //         style={{ width: 16, height: 16 }}
-          //       />
-          //       <Text variant="strong" color="default" font="header">
-          //         {shares}
-          //       </Text>
-          //     </Flex>
-          //   ),
-          //   variant: "primary",
-          //   size: "sm",
-          // },
+          {
+            children: (
+              <Flex direction="row" gap="sm" align="center">
+                <CommentIcon color="#f5f6fa" size={16} />
+                <Text variant="strong" color="default" font="header">
+                  {comments}
+                </Text>
+              </Flex>
+            ),
+            variant: "primary",
+            size: "sm",
+            "aria-label": "Comments",
+          },
+          {
+            children: (
+              <Flex direction="row" gap="sm" align="center">
+                <ShareIcon color="#f5f6fa" size={16} />
+                <Text variant="strong" color="default" font="header">
+                  {shares}
+                </Text>
+              </Flex>
+            ),
+            variant: "primary",
+            size: "sm",
+            onClick: (e) => {
+              e.stopPropagation();
+              onShare();
+            },
+            "aria-label": "Share",
+          },
         ]}
       />
     </Flex>

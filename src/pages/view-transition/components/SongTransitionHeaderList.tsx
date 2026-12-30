@@ -1,20 +1,17 @@
-import { useNavigate } from "react-router-dom";
-import { Flex } from "../../../components/layout/Flex";
-import Widget from "../../../components/layout/Widget";
-import Image from "../../../components/ui/Image";
+import { Link } from "react-router-dom";
 import { Text } from "../../../components/ui/Text";
 import { HeartIcon } from "../../../icons/HeartIcon";
 
+type SongInfo = {
+  title: string;
+  name: string;
+  imageSrc: string;
+};
+
 export type TransitionItem = {
   id: number;
-  from: {
-    name: string;
-    imageSrc: string;
-  };
-  to: {
-    name: string;
-    imageSrc: string;
-  };
+  from: SongInfo;
+  to: SongInfo;
   likes: number;
 };
 
@@ -25,50 +22,34 @@ type SongTransitionHeaderListProps = {
 export function SongTransitionHeaderList({
   transitions,
 }: SongTransitionHeaderListProps) {
-  const navigate = useNavigate();
   return (
-    <Flex
-      direction="column"
-      width="stretch"
-      gap="md"
-      className="overflow-y-auto"
-    >
-      {transitions.map((item, idx) => (
-        <Flex direction="row" align="center" justify="between" key={idx} onClick={() => navigate(`/posts/${item.id}`)} className="cursor-pointer hover:opacity-80 transition">
-          
-          <Flex direction="row" gap="sm" align="center" className="min-w-0">
-            <Widget className="w-[30px] h-[30px] overflow-hidden flex-shrink-0">
-              <Image
-                src={item.from.imageSrc}
-                alt={item.from.name}
-                width="stretch"
-                height="stretch"
-              />
-            </Widget>
-            <Widget className="w-[30px] h-[30px] overflow-hidden flex-shrink-0">
-              <Image
-                src={item.to.imageSrc}
-                alt={item.to.name}
-                width="stretch"
-                height="stretch"
-                
-              />
-            </Widget>
-            <Text variant="caption" weight="light" className="truncate">
-              {item.from.name} song to
-              <Text variant="span2" color="dimmed">
-                {" "}
-                {item.to.name}
-              </Text>
+    <div className="flex flex-col">
+      {transitions.map(({ id, from, to, likes }) => (
+        <Link
+          key={id}
+          to={`/posts/${id}`}
+          className="flex items-center gap-md rounded-md p-2 hover:bg-secondary/50 transition-colors"
+        >
+          <div className="flex shrink-0 overflow-hidden rounded-md">
+            <img src={from.imageSrc} alt="" className="w-[44px] h-[44px] object-cover" />
+            <img src={to.imageSrc} alt="" className="w-[44px] h-[44px] object-cover" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <Text variant="strong" className="truncate">
+              {from.title} → {to.title}
             </Text>
-          </Flex>
-
-          <Flex direction="row" align="center" gap="sm">
-            <HeartIcon color="#F5F6FA" size={16} />
-            <Text variant="caption">{item.likes}</Text>
-          </Flex>
-        </Flex>
+            <Text variant="caption" color="dimmed" className="truncate">
+              {from.name} · {to.name}
+            </Text>
+          </div>
+          <div className="flex items-center gap-xs shrink-0">
+            <HeartIcon color="#949fb7" size={14} />
+            <Text variant="caption" color="dimmed">
+              {likes}
+            </Text>
+          </div>
+        </Link>
       ))}
-    </Flex>
+    </div>
   );
 }

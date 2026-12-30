@@ -2,6 +2,7 @@ import HorizontalNav from "./components/app/horizontal-nav/HorizontalNav";
 import ButtonConsole from "./components/app/button-console/ButtonConsole";
 import { Text } from "./components/ui/Text";
 import { Flex } from "./components/layout/Flex";
+import MobileNav from "./components/app/mobile-nav/MobileNav";
 import { VerticalNav } from "./components/app/vertical-nav/VerticalNav";
 import { ExploreIcon } from "./icons/ExploreIcon";
 import { FollowIcon } from "./icons/FollowIcon";
@@ -18,6 +19,7 @@ interface AppShellProps {
 export default function AppShell({ children }: AppShellProps) {
   const navigate = useNavigate();
   const { isAuthenticated, logout, user } = useAuth();
+  const openProfile = () => navigate(user ? `/profile/${user.id}` : "/login");
   return (
     <Flex
       direction="column"
@@ -25,7 +27,7 @@ export default function AppShell({ children }: AppShellProps) {
       height="screen"
       width="screen"
       gap="sm"
-      className="max-w-[1440px] mx-auto overflow-x-hidden"
+      className="h-dvh max-md:p-sm max-w-[1440px] mx-auto overflow-x-hidden"
       justify="between"
     >
       <HorizontalNav
@@ -103,10 +105,11 @@ export default function AppShell({ children }: AppShellProps) {
         direction="row"
         height="stretch"
         padding="sm"
-        className="h-full min-h-0"
+        className="h-full min-h-0 max-md:p-0"
       >
         <VerticalNav
           expanded={true}
+          className="hidden md:flex"
           groups={[
             {
               label: "EXPLORE",
@@ -121,7 +124,7 @@ export default function AppShell({ children }: AppShellProps) {
                   icon: <FollowIcon color="#F5F6FA" />,
                   label: "Following",
                   variant: "tertiary",
-                  disabled: true,
+                  onClick: () => navigate("/following"),
                 },
                 {
                   icon: <ForumIcon color="#F5F6FA" />,
@@ -150,11 +153,7 @@ export default function AppShell({ children }: AppShellProps) {
                   icon: <ProfileIcon color="#F5F6FA" />,
                   label: "Profile",
                   variant: "tertiary",
-                  // eventually get logic of getting user id
-                  onClick: () => 
-                    {
-                      navigate(`/profile/${user?.id}`)
-                }
+                  onClick: openProfile,
                 },
               ],
             },
@@ -162,6 +161,30 @@ export default function AppShell({ children }: AppShellProps) {
         />
         {children}
       </Flex>
+      <MobileNav
+        actions={[
+          {
+            icon: <ExploreIcon color="#F5F6FA" />,
+            label: "For You",
+            onClick: () => navigate("/for-you"),
+          },
+          {
+            icon: <FollowIcon color="#F5F6FA" />,
+            label: "Following",
+            onClick: () => navigate("/following"),
+          },
+          {
+            icon: <RecordIcon color="#F5F6FA" />,
+            label: "Record",
+            onClick: () => navigate("/record"),
+          },
+          {
+            icon: <ProfileIcon color="#F5F6FA" />,
+            label: "Profile",
+            onClick: openProfile,
+          },
+        ]}
+      />
     </Flex>
   );
 }

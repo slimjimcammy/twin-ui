@@ -2,9 +2,10 @@ import { Flex } from "../../components/layout/Flex";
 import Widget from "../../components/layout/Widget";
 import ShowingTransition from "./components/ShowingTransition";
 import { ArtistProfileSection } from "./components/ArtistProfileSection";
+import Comments from "../../components/app/comments/Comments";
 import { useEffect, useRef, useState } from "react";
 import Button from "../../components/ui/Button";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { Post } from "../profile/Profile"
 import type { Song } from "../profile/Profile";
 import type { User } from "../profile/Profile";
@@ -12,6 +13,9 @@ import { DJDeckVisualizer } from "../../components/dj-visualizer";
 import type { MidiLogEvent } from "../../components/dj-visualizer";
 import { Text } from "../../components/ui/Text";
 import { API_URL } from "../../config/api";
+import ShareDialog from "../../components/app/share/ShareDialog";
+import PostMenu from "../../components/app/post/PostMenu";
+import type { PostDetails } from "../../components/app/transition/types";
 import { useLike } from "../../components/app/transition/hooks/useLike";
 type SongCover = Pick<Song, "title" | "artist_name" | "album_cover_img_url">;
 type PostWithCovers = Pick<Post, "id" | "likes"> & {
@@ -21,6 +25,9 @@ type PostWithCovers = Pick<Post, "id" | "likes"> & {
 
 export default function ViewTransition() {
   const { post_id } = useParams<{post_id: string}>();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const startAt = Number(searchParams.get("t")) || 0;
   const [post, setPost] = useState<Post | null>(null);
   const [User, setUser] = useState<User | null>(null);
   const [songs, setSongs] = useState<Song[]>([]);
@@ -33,6 +40,13 @@ export default function ViewTransition() {
   const [jsonError, setJsonError] = useState("");
   const [otherPosts, setOtherPosts] = useState<PostWithCovers[]>([]);
   const [notFound, setNotFound] = useState(false);
+  // Set after sharing, so the new count shows without reloading the post.
+  const [newShares, setNewShares] = useState<number | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [commentCount, setCommentCount] = useState(0);
+  const commentsRef = useRef<HTMLDivElement>(null);
+  // Kept apart from the post, so saving an edit does not reload the audio.
+  const [edited, setEdited] = useState<PostDetails | null>(null);
   useEffect (() => {
     async function getPost() {
       const postID = Number(post_id);
@@ -45,6 +59,8 @@ export default function ViewTransition() {
       const data = await postData.json();
       console.log(data);
       setPost(data);
+      setEdited(null);
+      setNewShares(null);
     }
     getPost();
   }, [post_id]);
@@ -53,7 +69,7 @@ export default function ViewTransition() {
     if(!post) return;
     const userId = post.user_id;
     async function getUser() {
-      const userData = await fetch (`${API_URL}/users/${userId}`)
+      const userData = await fetch (`${API_URL}/users/${userId}`, { credentials: "include" })
       const data = await userData.json();
 
       setUser(data);
@@ -75,7 +91,7 @@ export default function ViewTransition() {
     }
 
     getRestPosts();
-  }, [User])
+  }, [User?.id])
 
   useEffect(() => {
     if (!post) return;
@@ -176,45 +192,55 @@ export default function ViewTransition() {
     post?.likes ?? 0,
     post?.liked_by_me ?? false
   );
+  const details: PostDetails = edited ?? {
+    transition_name: post?.transition_name ?? null,
+    description: post?.description ?? null,
+  };
   const trackInfo = {
     user: {
+      id: post?.user_id,
       name: User?.nickname ?? "unknown",
-      avatarSrc: User?.profile_img_url ?? "beyonce.jpg",
+      avatarSrc: User?.profile_img_url ?? "/beyonce.jpg",
     },
     socials: {
       likes,
       liked,
       onLike: toggleLike,
-      // comments: post?.comments ?? 0,
-      // shares: post?.shares ?? 0,
+      comments: commentCount,
+      onComments: () => {
+        setVisualize(false);
+        commentsRef.current?.scrollIntoView({ behavior: "smooth" });
+      },
+      shares: newShares ?? post?.shares ?? 0,
+      onShare: () => setSharing(true),
     },
-    title: post?.transition_name ?? "",
-    description: post?.description ?? "",
+    title: details.transition_name ?? "",
+    description: details.description ?? "",
+    menu: post && (
+      <PostMenu
+        postId={post.id}
+        ownerId={post.user_id}
+        details={details}
+        onEdited={setEdited}
+        onDeleted={() => navigate(`/profile/${post.user_id}`)}
+      />
+    ),
   };
 
-  const artistProfileData = {
-    profile: {
-      name: User?.nickname ?? "uknwown",
-      avatarSrc: User?.profile_img_url ?? "beyonce.jpg",
-      followerCount: "11K",
-    },
-    moreFromArtist: {
-      title: "More from this artist",
-      transitions: otherPosts.filter((otherPosts) => otherPosts.id !== post?.id).map((item) => ({
+  const moreTransitions = otherPosts.filter((otherPosts) => otherPosts.id !== post?.id).map((item) => ({
       id: item.id,
       from: {
+        title: item.song_1.title,
         name: item?.song_1.artist_name,
         imageSrc: item?.song_1.album_cover_img_url,
       },
       to: {
+        title: item.song_2.title,
         name: item?.song_2.artist_name,
         imageSrc: item?.song_2.album_cover_img_url,
       },
       likes: item.likes ?? 0,
-    }))
-        },
-      };
-  
+    }));
 
     if (notFound) {
       return (
@@ -229,11 +255,11 @@ export default function ViewTransition() {
     <Flex
   direction="column"
   gap="md"
-  className="pl-4 h-full min-h-0 overflow-y-hidden"
+  className="md:pl-4 h-full min-h-0 overflow-y-hidden"
   height="stretch"
   width="stretch"
 >
-  <Widget padding="none" className="h-full overflow-hidden w-full">
+  <Widget padding="none" className="h-full overflow-y-auto md:overflow-hidden w-full">
     <Flex
       direction="column"
       width="stretch"
@@ -249,16 +275,29 @@ export default function ViewTransition() {
         trackInfo={trackInfo}
         audioSrc={audioURL || undefined}
         audioRef={audioRef}
+        startAt={startAt}
       />
 
-      <Button
-        onClick={() => setVisualize(!visualize)}
-        variant="secondary"
-        size="sm"
-        className="relative z-10 ml-auto mr-4 mt-2"
-      >
-        {visualize ? "Back to Suggestions" : "Visualize"}
-    </Button>
+      {sharing && post && (
+        <ShareDialog
+          postId={post.id}
+          title={details.transition_name || "A transition on Twin"}
+          currentTime={audioRef.current?.currentTime}
+          onShared={setNewShares}
+          onClose={() => setSharing(false)}
+        />
+      )}
+
+      {visualize && (
+        <Button
+          onClick={() => setVisualize(false)}
+          variant="secondary"
+          size="sm"
+          className="relative z-10 ml-auto mr-4 mt-2"
+        >
+          Back to comments
+        </Button>
+      )}
 
 
       {visualize ? (
@@ -266,7 +305,7 @@ export default function ViewTransition() {
           direction="column"
           justify="start"
           align="center"
-          className="relative flex-1 min-h-0 overflow-hidden px-4 pt-0 pb-2 -mt-27"
+          className="relative md:flex-1 md:min-h-0 overflow-hidden px-4 pt-4 md:pt-0 pb-2 md:-mt-27"
         >
           {jsonLoading ? (
             <p className="text-sm text-subtitle">Loading deck visualization...</p>
@@ -289,10 +328,25 @@ export default function ViewTransition() {
           )}
         </Flex>
       ) : (
-        <ArtistProfileSection
-          profile={artistProfileData.profile}
-          moreFromArtist={artistProfileData.moreFromArtist}
-        />
+        <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0">
+          <div ref={commentsRef} className="md:flex-1 min-w-0 md:overflow-y-auto">
+            {post && (
+              <Comments
+                postId={post.id}
+                ownerId={post.user_id}
+                onCountChange={setCommentCount}
+              />
+            )}
+          </div>
+          {User && (
+            <ArtistProfileSection
+              user={User}
+              transitions={moreTransitions}
+              onFollowChange={(status) => setUser({ ...User, ...status })}
+              onVisualize={() => setVisualize(true)}
+            />
+          )}
+        </div>
       )}
     </Flex>
   </Widget>
