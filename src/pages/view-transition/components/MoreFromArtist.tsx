@@ -11,7 +11,7 @@ type MoreFromArtistProps = {
 
 export function MoreFromArtist({ title, transitions }: MoreFromArtistProps) {
   return (
-    <div className="flex flex-col gap-sm border-t border-line p-2">
+    <div className="flex flex-col gap-sm border-t-[0.5px] border-line p-2">
       <Text variant="strong" color="dimmed" className="px-2 pt-2 truncate">
         {title}
       </Text>
