@@ -33,7 +33,7 @@ export function ArtistProfileSection({
         <AudioLines size={18} />
         Visualize on the deck
       </Button>
-      <div className="rounded-lg border border-line bg-gradient-to-b from-secondary/40 to-transparent">
+      <div className="rounded-lg border border-line">
         <ProfileCard user={user} onFollowChange={onFollowChange} />
         <MoreFromArtist
           title={`More from ${user.nickname || "this DJ"}`}

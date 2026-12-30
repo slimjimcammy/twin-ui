@@ -1,8 +1,8 @@
-import { useExtractColors } from "react-extract-colors";
 import { Flex } from "../../../layout/Flex";
 import Widget from "../../../layout/Widget";
 import Image from "../../../ui/Image";
 import { Text } from "../../../ui/Text";
+import { useCoverGradient } from "../../transition/hooks/useCoverGradient";
 
 type ArtistInfoProps = {
   name: string;
@@ -15,29 +15,15 @@ type PlayerHeaderProps = {
   middleArtists?: ArtistInfoProps[];
 };
 
-const DARK_BACKGROUND_COLOR = "#05070A";
-
 export function PlayerHeader({
   fromArtist,
   toArtist,
   middleArtists = [],
 }: PlayerHeaderProps) {
-  const { dominantColor: fromColor } = useExtractColors(fromArtist.imageSrc, {
-    format: "hex",
-  });
-  const { dominantColor: toColor } = useExtractColors(toArtist.imageSrc, {
-    format: "hex",
-  });
-
-  const gradientBackground = {
-    backgroundImage: `radial-gradient(ellipse at top left, ${
-      fromColor || "transparent"
-    } 0%, transparent 60%),
-                      radial-gradient(ellipse at top right, ${
-                        toColor || "transparent"
-                      } 0%, transparent 60%)`,
-    backgroundColor: DARK_BACKGROUND_COLOR,
-  };
+  const gradientBackground = useCoverGradient(
+    fromArtist.imageSrc,
+    toArtist.imageSrc
+  );
 
   return (
     <div style={gradientBackground} className="p-4 rounded-t-lg">

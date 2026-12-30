@@ -6,6 +6,7 @@ import Button from "../../components/ui/Button";
 import { Text } from "../../components/ui/Text";
 import TransitionGrid from "../../components/app/transition/TransitionGrid";
 import FollowButton from "../../components/app/user/FollowButton";
+import { useCoverGradient } from "../../components/app/transition/hooks/useCoverGradient";
 import type { FeedPost } from "../../components/app/transition/types";
 import { useAuth } from "../../components/app/Auth/AuthContext";
 import { API_URL } from "../../config/api";
@@ -55,6 +56,9 @@ export default function Profile() {
   const [posts, setPosts] = useState<FeedPost[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "missing" | "error">("loading");
   const [editing, setEditing] = useState(false);
+  // The header takes its colors from the newest transition.
+  const covers = posts[0]?.songs.map((song) => song.album_cover_img_url) ?? [];
+  const gradient = useCoverGradient(covers[0], covers[covers.length - 1]);
   const isOwnProfile = currentUser?.id === Number(userID);
 
   useEffect(() => {
@@ -139,7 +143,12 @@ export default function Profile() {
       <Widget
         direction="row"
         align="center"
-        className="shrink-0 flex-wrap gap-md md:gap-lg p-4 md:p-6 bg-gradient-to-r from-secondary/60 to-transparent"
+        className="shrink-0 flex-wrap gap-md md:gap-lg p-4 md:p-6"
+        style={{
+          ...gradient,
+          // Darken bright covers, so the text stays readable.
+          backgroundImage: `linear-gradient(rgb(5 7 10 / 35%), rgb(5 7 10 / 35%)), ${gradient.backgroundImage}`,
+        }}
       >
         <img
           src={user.profile_img_url || "/beyonce.jpg"}
@@ -150,12 +159,12 @@ export default function Profile() {
           <Text variant="h2" font="header" className="truncate max-md:text-2xl">
             {name}
           </Text>
-          <Text color="dimmed">
+          <Text>
             {posts.length} {posts.length === 1 ? "transition" : "transitions"} ·{" "}
             {user.followers} {user.followers === 1 ? "follower" : "followers"} ·{" "}
             {user.following} following
           </Text>
-          <Text variant="caption" color="dimmed">
+          <Text variant="caption">
             Joined {joined}
           </Text>
         </div>
