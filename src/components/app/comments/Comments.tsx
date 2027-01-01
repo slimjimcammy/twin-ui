@@ -19,6 +19,7 @@ export type PostComment = {
 };
 
 type CommentsProps = {
+  previewComments?: PostComment[];
   postId: number;
   /** The post's owner can delete any comment on it. */
   ownerId: number;
@@ -39,14 +40,16 @@ function timeAgo(date: string) {
 }
 
 /** A post's comments, with one level of replies. */
-export default function Comments({ postId, ownerId, onCountChange }: CommentsProps) {
-  const { user } = useAuth();
-  const [comments, setComments] = useState<PostComment[]>([]);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+export default function Comments({ postId, ownerId, onCountChange, previewComments }: CommentsProps) {
+  const { user: viewer } = useAuth();
+  const user = previewComments ? null : viewer;
+  const [comments, setComments] = useState<PostComment[]>(previewComments ?? []);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(previewComments ? "ready" : "loading");
   const [avatarSrc, setAvatarSrc] = useState("/beyonce.jpg");
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
 
   useEffect(() => {
+    if (previewComments) return;
     let cancelled = false;
     setStatus("loading");
     setComments([]);
@@ -70,7 +73,7 @@ export default function Comments({ postId, ownerId, onCountChange }: CommentsPro
     return () => {
       cancelled = true;
     };
-  }, [postId]);
+  }, [postId, previewComments]);
 
   // The picture's address expires, so get a fresh one for the comment box.
   const myId: number | undefined = user?.id;
@@ -123,7 +126,7 @@ export default function Comments({ postId, ownerId, onCountChange }: CommentsPro
     const threadId = comment.parent_comment_id ?? comment.id;
     return (
       <div className="flex gap-md">
-        <UserLink userId={comment.user.id} className="shrink-0">
+        <UserLink userId={previewComments ? undefined : comment.user.id} className="shrink-0">
           <img
             src={comment.user.profile_img_url || "/beyonce.jpg"}
             alt=""
@@ -132,7 +135,7 @@ export default function Comments({ postId, ownerId, onCountChange }: CommentsPro
         </UserLink>
         <div className="flex flex-col min-w-0">
           <div className="flex items-baseline gap-sm">
-            <UserLink userId={comment.user.id} className="min-w-0">
+            <UserLink userId={previewComments ? undefined : comment.user.id} className="min-w-0">
               <Text variant="strong" className="truncate">{name}</Text>
             </UserLink>
             <Text variant="caption" color="dimmed" className="shrink-0">
@@ -174,7 +177,7 @@ export default function Comments({ postId, ownerId, onCountChange }: CommentsPro
           ? `${count} ${count === 1 ? "Comment" : "Comments"}`
           : "Comments"}
       </Text>
-      {user ? (
+      {previewComments ? <Text color="dimmed">Demo comments</Text> : user ? (
         <CommentForm
           key={postId}
           postId={postId}

@@ -14,7 +14,7 @@ export default function Tooltip({ label, children }: TooltipProps) {
   const position = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
-  if (!label) return children({});
+  if (!label || typeof document === "undefined") return children({});
 
   // Move only the overlay while the pointer travels across the trigger.
   function show(x: number, y: number) {

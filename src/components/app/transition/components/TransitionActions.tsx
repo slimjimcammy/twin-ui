@@ -21,7 +21,7 @@ export function TransitionActions({
   onShare: () => void;
 }) {
   return (
-    <Flex direction="row" gap="sm" justify="end" className="p-4 pt-0 mt-auto">
+    <Flex direction="row" gap="sm" justify="end" className="px-4 pb-4 pt-3">
       <ButtonConsole
         variant="alone"
         orientation="horizontal"

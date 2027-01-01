@@ -1,3 +1,4 @@
+import { createMidiTimeline } from "../utils/midiTimeline";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type {
@@ -5,11 +6,8 @@ import type {
   ControllerState,
   MidiLogEvent,
 } from "../types/controller";
-import { applyMidiEvent } from "../utils/applyMidiEvent";
-import { getActiveControlId } from "../utils/getActiveControlId";
-import { initialControllerState } from "../state/initialControllerState";
 
-const HIGHLIGHT_MS = 180;
+import { initialControllerState } from "../state/initialControllerState";
 
 type UseMidiPlaybackArgs = {
   events: MidiLogEvent[];
@@ -27,23 +25,22 @@ export function useMidiPlayback({
   startedAt,
 }: UseMidiPlaybackArgs) {
   const [controllerState, setControllerState] = useState<ControllerState>(
-    initialControllerState
+    initialControllerState,
   );
-  const [activeControlIds, setActiveControlIds] = useState<Set<ActiveControlId>>(
-    new Set()
-  );
+  const [activeControlIds, setActiveControlIds] = useState<
+    Set<ActiveControlId>
+  >(new Set());
+  const [recentActions, setRecentActions] = useState<Set<string>>(new Set());
   const [isPlayingLog, setIsPlayingLog] = useState(false);
 
   // When the deck runs without audio, this is the clock time it started at.
+  const restart = useRef(false);
   const silentStartRef = useRef<number | null>(null);
 
-  const timeline = useMemo(() => {
-    const timed = events
-      .map((event) => ({ event, time: new Date(event.timestamp).getTime() }))
-      .sort((a, b) => a.time - b.time);
-    const start = startedAt ?? timed[0]?.time ?? 0;
-    return timed.map(({ event, time }) => ({ event, time: time - start }));
-  }, [events, startedAt]);
+  const timeline = useMemo(
+    () => createMidiTimeline(events, startedAt),
+    [events, startedAt],
+  );
 
   const getAudio = useCallback(() => {
     const audio = audioRef?.current;
@@ -52,37 +49,22 @@ export function useMidiPlayback({
 
   useEffect(() => {
     let frame = 0;
-    let applied = 0; // how many events the deck already shows
-    let state = initialControllerState;
+    let lastTime = NaN;
     let highlighted = "";
-    const endTime = (timeline[timeline.length - 1]?.time ?? 0) + HIGHLIGHT_MS;
-
+    let previous: ControllerState | undefined;
     const showTime = (time: number) => {
-      // Going backwards means replaying the log from the start.
-      const rewound = applied > 0 && timeline[applied - 1].time > time;
-      if (rewound) {
-        applied = 0;
-        state = initialControllerState;
-      }
-
-      const before = applied;
-      while (applied < timeline.length && timeline[applied].time <= time) {
-        state = applyMidiEvent(state, timeline[applied].event);
-        applied += 1;
-      }
-      if (rewound || applied !== before) setControllerState(state);
-
-      const active = new Set<ActiveControlId>();
-      for (let i = applied - 1; i >= 0; i -= 1) {
-        if (timeline[i].time <= time - HIGHLIGHT_MS) break;
-        const id = getActiveControlId(timeline[i].event);
-        if (id) active.add(id);
-      }
-      const activeKey = [...active].sort().join();
-      if (activeKey !== highlighted) {
-        highlighted = activeKey;
+      if (time === lastTime && !restart.current) return;
+      lastTime = time;
+      const { state, active, recent } = timeline.at(time);
+      if (restart.current || state !== previous) setControllerState(state);
+      previous = state;
+      const key = [...recent].sort().join();
+      if (restart.current || key !== highlighted) {
+        highlighted = key;
+        setRecentActions(recent);
         setActiveControlIds(active);
       }
+      restart.current = false;
     };
 
     const tick = () => {
@@ -94,7 +76,7 @@ export function useMidiPlayback({
       } else if (silentStartRef.current !== null) {
         const time = (performance.now() - silentStartRef.current) * speed;
         showTime(time);
-        if (time > endTime) {
+        if (time > timeline.endTime) {
           silentStartRef.current = null;
           setIsPlayingLog(false);
         }
@@ -105,12 +87,14 @@ export function useMidiPlayback({
     };
 
     setControllerState(initialControllerState);
+    setRecentActions(new Set());
     setActiveControlIds(new Set());
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [timeline, speed, getAudio]);
 
   const reset = () => {
+    restart.current = true;
     const audio = getAudio();
     if (audio) {
       audio.pause();
@@ -118,6 +102,7 @@ export function useMidiPlayback({
     }
     silentStartRef.current = null;
     setControllerState(initialControllerState);
+    setRecentActions(new Set());
     setActiveControlIds(new Set());
   };
 
@@ -125,13 +110,17 @@ export function useMidiPlayback({
     if (events.length === 0) return;
     const audio = getAudio();
     if (audio) {
-      audio.play().catch((error) => console.error("Audio could not play", error));
+      audio
+        .play()
+        .catch((error) => console.error("Audio could not play", error));
     } else {
+      restart.current = true;
       silentStartRef.current = performance.now();
     }
   };
 
   return {
+    recentActions,
     controllerState,
     setControllerState,
     activeControlIds,

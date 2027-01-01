@@ -1,0 +1,394 @@
+.dj-visualizer-shell .deck-preview {
+  width: min(100%, 1160px, 135vh);
+  margin: auto;
+  container-type: inline-size;
+}
+.dj-visualizer-shell:has(.deck-preview)::before {
+  display: none;
+}
+.deck-tools,
+.deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.deck-tools {
+  justify-content: space-between;
+  margin: 0 0 16px;
+}
+.deck-tools :is(select, button) {
+  border: 1px solid #ffffff26;
+  border-radius: 9px;
+  background: #222328;
+  color: #eee;
+  padding: 9px 14px;
+  font: 600 13px system-ui;
+  cursor: pointer;
+}
+.deck-tools button:first-child {
+  background: #f3f3f4;
+  color: #121316;
+}
+.deck-tools button:hover {
+  filter: brightness(0.9);
+}
+.deck-tools button:disabled {
+  opacity: 0.6;
+}
+.dj-visualizer-shell .deck-preview .visualizer-stage {
+  --viz-scale: min(0.8, tan(atan2(100cqw, 1360px)));
+}
+.hardware {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2048/1136;
+  border-radius: 2% / 3.6%;
+  background:
+    linear-gradient(115deg, #ffffff09, transparent 30%, #0001 72%, #ffffff06),
+    linear-gradient(#343536, #292a2c 44%, #323335);
+  box-shadow:
+    inset 0 0.12cqw 0.18cqw #ffffff40,
+    inset 0 -0.16cqw 0.18cqw #000a,
+    0 0.3cqw 0.5cqw #000b,
+    0 1cqw 2cqw #0005;
+  user-select: none;
+  isolation: isolate;
+}
+.hardware .wing {
+  position: absolute;
+  top: 0;
+}
+.hardware :is(.ink, .hw-key, .move, .seam, .meter) {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+  white-space: pre;
+  text-align: center;
+  font-family: Arial, sans-serif;
+  font-weight: 600;
+  color: #d3d5d6;
+}
+.hardware .ink {
+  pointer-events: none;
+  text-shadow: 0 0.06cqw #000;
+}
+.hardware .boxed {
+  border: 0.05cqw solid #b6b8ba;
+  padding: 0.04cqw 0.16cqw;
+  border-radius: 0.1cqw;
+  color: #bec1c2;
+}
+.hardware .search {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.hardware .brand {
+  font-weight: 1000;
+  font-style: italic;
+  transform: translate(-50%, -50%) scaleX(1.28);
+}
+.hardware .seam {
+  background: #18191a;
+  box-shadow: 0.06cqw 0 #ffffff13;
+}
+.hardware .meter {
+  background: #45484b;
+  border: 0.1cqw solid #17181a;
+  box-shadow: inset 0 0.12cqw 0.18cqw #111;
+}
+.hardware .hw-key {
+  padding: 0;
+  display: grid;
+  place-content: center;
+  font-size: 0.69cqw;
+  cursor: pointer;
+  border: 0.15cqw solid #090a0b;
+  border-radius: 0.25cqw;
+  background: linear-gradient(#616163, #191a1b 60%, #303133);
+  box-shadow:
+    0 0.12cqw 0.23cqw #0009,
+    inset 0 0.06cqw 0.07cqw #fff4;
+}
+.hardware .round {
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 30% 25%,
+    #757678,
+    #121315 55%,
+    #363739
+  );
+}
+.hardware .amber {
+  background: radial-gradient(circle at 32% 27%, #ffdaa1, #ffa438 56%, #d87216);
+  box-shadow:
+    0 0 0 0.15cqw #191a1c,
+    0 0.18cqw 0.4cqw #111;
+}
+.hardware :is(.outline-key, .pad-key, .ring) {
+  background: linear-gradient(135deg, #292724, #171819);
+  color: #ffc480;
+  box-shadow:
+    inset 0 0 0 0.16cqw #ed9846,
+    inset 0 0 0.42cqw #d56b2a,
+    0 0.1cqw 0.18cqw #0008;
+  font-size: 0.62cqw;
+}
+.hardware .ring {
+  font-size: 0.48cqw;
+}
+.hardware .pad-key {
+  outline: 0.07cqw solid #bebcba;
+  border-width: 0.22cqw;
+  border-radius: 0.27cqw;
+  background: linear-gradient(135deg, #191a1c, #303135);
+}
+.hardware .transport,
+.hardware .dial b {
+  background: repeating-conic-gradient(
+    #151516 0deg,
+    #39393b 24deg,
+    #080809 62deg,
+    #121213 90deg
+  );
+  box-shadow:
+    inset 0 0 0.56cqw 0.25cqw #070708,
+    0 0.24cqw 0.6cqw #000a;
+}
+.hardware .transport {
+  outline: 0.11cqw solid silver;
+  color: #ffbc6d;
+  font-size: 0.8cqw;
+  border-width: 0.32cqw;
+}
+.hardware .play {
+  color: #ddf65b;
+}
+.hardware .move {
+  cursor: ns-resize;
+  touch-action: none;
+}
+.hardware .move b,
+.hardware .move i,
+.hardware .move:before,
+.hardware .move:after {
+  position: absolute;
+  display: block;
+  content: "";
+  pointer-events: none;
+}
+.hardware .dial b {
+  inset: 4%;
+  border-radius: 50%;
+  border: 0.24cqw dashed #181819;
+  box-shadow:
+    0 0.14cqw 0.16cqw #000,
+    0.45cqw 0.5cqw 0.82cqw #0009,
+    inset 0 0.12cqw 0.18cqw #ffffff45;
+}
+.hardware .dial:before {
+  inset: -11%;
+  border: 0.13cqw solid #c4c6c7;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+}
+.hardware .dial b:after {
+  content: "";
+  position: absolute;
+  top: -17%;
+  height: 69%;
+  width: 8%;
+  left: 46%;
+  background: #fff;
+  border-radius: 0.2cqw;
+  box-shadow: 0 0 0.12cqw #fff8;
+}
+.hardware .platter {
+  border-radius: 50%;
+  cursor: grab;
+  background: linear-gradient(130deg, #080808, #292a2b);
+  box-shadow:
+    inset 0 0 0.2cqw #000,
+    0 0.07cqw #fff2;
+}
+.hardware .platter b {
+  inset: 3%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#111214, #353638 8deg, #111214 16deg);
+  box-shadow:
+    inset 0 0 0.85cqw 0.55cqw #060607,
+    0 0.2cqw 0.4cqw #000;
+}
+.hardware .platter b:before,
+.hardware .platter b:after,
+.hardware .platter i:before {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+}
+.hardware .platter b:before {
+  inset: 5.5%;
+  background: linear-gradient(145deg, #777b80, #54595e 55%, #43464a);
+  box-shadow:
+    0 0 0 0.08cqw #101112,
+    0 0 0 0.56cqw #ffffff0d,
+    inset 0.1cqw 0.1cqw 0.16cqw #ffffff48,
+    0 0.48cqw 1cqw #000;
+}
+.hardware .platter b:after {
+  inset: 29%;
+  background:
+    radial-gradient(
+      circle,
+      #22282c 0 41%,
+      #c5d0d3 42% 47%,
+      transparent 48% 61%,
+      #32373a 62%
+    ),
+    repeating-conic-gradient(#cad3d8 0deg 1.2deg, #32373a 1.2deg 3deg);
+  box-shadow: 0 -0.05cqw 0.08cqw #fff7;
+}
+.hardware .platter i {
+  inset: 44%;
+  z-index: 1;
+  border: 0.57cqw dashed #505358;
+  border-radius: 50%;
+  background: radial-gradient(circle, #505358 29%, transparent 32%);
+}
+.hardware .platter i:before {
+  width: 0.22cqw;
+  height: 0.87cqw;
+  background: #fff;
+  left: 46%;
+  bottom: 228%;
+}
+.hardware :is(.volume, .pitch):before {
+  inset: -1% 0;
+  background:
+    linear-gradient(#ccc, #ccc) top/100% 0.2cqw no-repeat,
+    linear-gradient(#ccc, #ccc) bottom/100% 0.2cqw no-repeat,
+    repeating-linear-gradient(#bbb 0 0.06cqw, transparent 0.06cqw 10%);
+}
+.hardware .pitch:before {
+  inset: -0.6% 11%;
+  background-size:
+    100% 0.2cqw,
+    100% 0.2cqw,
+    100% 83.33%;
+}
+.hardware .rail {
+  inset: -6% 43%;
+  background: #09090a;
+  box-shadow:
+    0 0.06cqw #fff3,
+    inset 0 0.16cqw 0.2cqw #000;
+}
+.hardware :is(.volume, .pitch, .cross) b {
+  top: 50%;
+  left: 50%;
+  width: 88%;
+  height: 1.85cqw;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(
+    #505154,
+    #0a0a0b 22%,
+    #303133 42%,
+    #eee 44% 56%,
+    #222 58%,
+    #050506 90%,
+    #282829
+  );
+  border-radius: 0.21cqw;
+  box-shadow:
+    0.17cqw 0.25cqw 0.58cqw #000d,
+    0 0 0.13cqw #000;
+}
+.hardware .pitch b {
+  width: 72%;
+  height: 3.6cqw;
+  background: linear-gradient(
+    #59595b,
+    #111 15%,
+    #111 30%,
+    #434446 40%,
+    #343536 47%,
+    #eee 48% 52%,
+    #242526 53%,
+    #080809 86%,
+    #282829
+  );
+}
+.hardware .cross {
+  cursor: ew-resize;
+  border-inline: 0.17cqw solid #ccc;
+}
+.hardware .cross .rail {
+  inset: 43% -12%;
+}
+.hardware .cross b {
+  width: 4.4cqw;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.hardware :is(.move, .hw-key):hover {
+  filter: brightness(1.28);
+}
+.hardware .hw-key:is(.lit, :active) {
+  background: #ffab4a;
+  color: #231506;
+  box-shadow:
+    0 0 0.85cqw #ff9b38,
+    inset 0 0 0.4cqw #fff9;
+}
+.hardware .play.lit {
+  background: #c1ec44;
+  box-shadow: 0 0 0.9cqw #baff47;
+}
+.hardware .move:is(.lit, :active) b {
+  outline: 0.19cqw solid #ffb058;
+  box-shadow: 0 0 1cqw #ff942d;
+}
+@container (max-width:460px) {
+  .deck-tools :is(select, button) {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .deck-tools,
+  .deck-actions {
+    gap: 4px;
+  }
+}
+@media (min-width: 768px) {
+  .dj-visualizer-shell.embedded-controller .deck-preview {
+    width: min(100%, 1160px, max(460px, calc(178cqh - 112px)));
+  }
+}
+.dj-visualizer-shell:not(.embedded-controller) {
+  min-width: 0;
+  align-self: center;
+}
+.hardware .selected-mode {
+  color: #151515;
+  background: #ffae52;
+  border-color: #ffae52;
+  text-shadow: none;
+}
+.hardware .browse-mark {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(white, white) center top/.14cqw 24% no-repeat;
+}
+.hardware .midi-light {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #141516;
+}
+.hardware .receiving {
+  background: #d4fa45;
+  box-shadow: 0 0 0.35cqw #c5ff5380;
+}
+.deck-lab {
+  width: min(100%, 1160px, 124vh);
+  margin: auto;
+  align-self: center;
+  min-width: 0;
+}

@@ -1,7 +1,23 @@
+import { useState } from "react";
 import { DJDeckVisualizer } from "../components/dj-visualizer";
 import midiLog from "../components/dj-visualizer/data/midiLog.json";
-import type { MidiLogEvent } from "../components/dj-visualizer";
-
+import { flx4Demo } from "../midi/flx4Demo";
 export default function TestVisualizer() {
-  return <DJDeckVisualizer midiLog={midiLog as MidiLogEvent[]} speed={1} />;
+  const [demo, setDemo] = useState(false);
+  const [check] = useState(flx4Demo);
+  return (
+    <div className="deck-lab">
+      <div className="deck-tools">
+        <select
+          aria-label="Test recording"
+          value={demo ? "check" : "sample"}
+          onChange={(e) => setDemo(e.target.value === "check")}
+        >
+          <option value="sample">Original MIDI sample</option>
+          <option value="check">FLX4 control check</option>
+        </select>
+      </div>
+      <DJDeckVisualizer key={String(demo)} midiLog={demo ? check : midiLog} />
+    </div>
+  );
 }

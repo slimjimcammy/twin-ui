@@ -27,8 +27,8 @@ export default function Transition({ post, onEdited, onDeleted }: TransitionProp
     songPairs.push(titledSongs.slice(i, i + 2));
   }
   return (
-    <Widget className="group hover:cursor-pointer" height="stretch" variant="md">
-      <Flex direction="column" height="stretch" className="relative w-full min-w-0" onClick={() => navigate(`/posts/${post.id}`)}>
+    <Widget className="group min-w-0 hover:cursor-pointer" variant="md">
+      <Flex direction="column" wrap="nowrap" className="relative w-full min-w-0" onClick={() => navigate(`/posts/${post.id}`)}>
         {/* Always the same height, so cards line up with 2, 3 or 4 songs */}
         <Flex direction="column" className="w-full aspect-[2/1] shrink-0 mb-4 rounded-t-md overflow-hidden">
           {songPairs.map((pair, index) => (

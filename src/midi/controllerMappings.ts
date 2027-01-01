@@ -1,13 +1,12 @@
+import { sb3Mapping } from "./sb3";
+import { flx4Mapping } from "./flx4";
 // Maps "status data1" (hex) to the action names used by the deck visualizer.
-// 14-bit knobs and faders send a coarse and a fine message. Only the coarse one
-// is mapped: it already covers the full 0-127 range the visualizer draws.
-
 export type ControllerMapping = Record<string, string>;
 
 const hex = (n: number) => n.toString(16).toUpperCase().padStart(2, "0");
 
 const forBothDecks = (
-  build: (deck: "deck1" | "deck2", channel: number) => ControllerMapping
+  build: (deck: "deck1" | "deck2", channel: number) => ControllerMapping,
 ): ControllerMapping => ({ ...build("deck1", 0), ...build("deck2", 1) });
 
 const pads = (status: number, firstNote: number, prefix: string) =>
@@ -15,7 +14,7 @@ const pads = (status: number, firstNote: number, prefix: string) =>
     Array.from({ length: 8 }, (_, i) => [
       `${hex(status)} ${hex(firstNote + i)}`,
       `${prefix}_${i + 1}`,
-    ])
+    ]),
   );
 
 // Layout shared by the Pioneer DDJ-FLX4 and DDJ-SB3.
@@ -45,39 +44,9 @@ const pioneerBase: ControllerMapping = {
   "B6 1F": "crossfader",
 };
 
-// Checked against the open-source Mixxx mapping for the DDJ-FLX4.
-const ddjFlx4: ControllerMapping = {
-  ...pioneerBase,
-  ...forBothDecks((deck, ch) => {
-    const note = hex(0x90 + ch);
-    return {
-      [`${note} 10`]: `${deck}_loop_in`,
-      [`${note} 11`]: `${deck}_loop_out`,
-      [`${note} 4D`]: `${deck}_reloop`,
-    };
-  }),
-  ...pads(0x97, 0x00, "deck1_hot_cue"),
-  ...pads(0x99, 0x00, "deck2_hot_cue"),
-  "B4 02": "fx_level_knob",
-  "94 47": "fx_on_button",
-  "95 47": "fx_on_button",
-};
+const ddjFlx4 = flx4Mapping(pioneerBase);
 
-// From DJtech's backend/midi_mapping.py.
-const ddjSb3: ControllerMapping = {
-  ...pioneerBase,
-  ...forBothDecks((deck, ch) => {
-    const note = hex(0x90 + ch);
-    return {
-      [`${note} 14`]: `${deck}_auto_loop`,
-      [`${note} 50`]: `${deck}_reloop`,
-      [`${note} 61`]: `${deck}_loop_in`,
-      [`${note} 62`]: `${deck}_loop_out`,
-    };
-  }),
-  ...pads(0x97, 0x00, "deck1_hot_cue"),
-  ...pads(0x98, 0x00, "deck2_hot_cue"),
-};
+const ddjSb3 = sb3Mapping(pioneerBase);
 
 // From DJtech's backend/midi_mapping.py.
 const dj505: ControllerMapping = {

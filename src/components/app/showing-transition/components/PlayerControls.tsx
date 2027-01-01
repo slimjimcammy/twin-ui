@@ -32,19 +32,44 @@ export function PlayerControls({
       width="fit"
       className="mx-auto"
     >
-      <Button variant="secondary" rounded="circle" onClick={onRewind5}>
+      <Button
+        variant="secondary"
+        rounded="circle"
+        aria-label="Back 5 seconds"
+        onClick={onRewind5}
+      >
         <Rewind5Icon size={12} />
       </Button>
-      <Button variant="secondary" rounded="circle" onClick={onRewind10}>
+      <Button
+        variant="secondary"
+        rounded="circle"
+        aria-label="Back 10 seconds"
+        onClick={onRewind10}
+      >
         <Rewind10Icon size={16} />
       </Button>
-      <Button variant="secondary" rounded="circle" onClick={onPlayPause}>
+      <Button
+        variant="secondary"
+        rounded="circle"
+        aria-label={isPlaying ? "Pause" : "Play"}
+        onClick={onPlayPause}
+      >
         {isPlaying ? <PauseIcon size={24} /> : <PlayIcon size={24} />}
       </Button>
-      <Button variant="secondary" rounded="circle" onClick={onSkip10}>
+      <Button
+        variant="secondary"
+        rounded="circle"
+        aria-label="Forward 10 seconds"
+        onClick={onSkip10}
+      >
         <Skip10Icon size={16} />
       </Button>
-      <Button variant="secondary" rounded="circle" onClick={onSkip5}>
+      <Button
+        variant="secondary"
+        rounded="circle"
+        aria-label="Forward 5 seconds"
+        onClick={onSkip5}
+      >
         <Skip5Icon size={12} />
       </Button>
     </Flex>

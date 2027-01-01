@@ -1,0 +1,99 @@
+.post-deck {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  color: #949fb7;
+  font-family: var(--font-default);
+  background: radial-gradient(ellipse at 50% 43%, #1b2029, transparent 74%);
+}
+.post-heading,
+.post-covers {
+  display: flex;
+  align-items: center;
+}
+.post-heading {
+  gap: 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #212732;
+}
+.post-heading > div:nth-child(2) {
+  flex: 1;
+}
+.post-covers img {
+  width: 44px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 7px;
+  box-shadow: 0 0 0 2px #05070a;
+}
+.post-covers img + img {
+  margin-left: -12px;
+  transform: rotate(6deg);
+}
+.post-stage {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 10px 16px;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.post-stage .dj-visualizer-shell.embedded-controller .deck-preview {
+  width: min(100%, 1160px, max(1px, calc((100cqh - 44px) * 1.79)));
+}
+.post-stage .deck-tools {
+  margin-bottom: 10px;
+  justify-content: center;
+}
+.post-stage .deck-tools select {
+  font-size: 12px;
+  background: #10141b;
+  padding: 6px 11px;
+  max-width: 100%;
+}
+.post-transport {
+  padding: 4px 0 14px;
+  border-top: 1px solid #212732;
+  display: grid;
+  gap: 5px;
+}
+@media (max-width: 600px) {
+  .post-heading {
+    padding: 12px;
+    gap: 9px;
+  }
+  .post-heading h2 {
+    font-size: 14px;
+  }
+  .post-covers img {
+    width: 32px;
+  }
+  .post-stage {
+    padding: 6px;
+  }
+  .post-heading button {
+    font-size: 11px;
+  }
+  .post-deck {
+    grid-template-rows: auto minmax(255px, 1fr) auto;
+  }
+}
+@media (max-height: 530px) and (orientation: landscape) {
+  .post-heading {
+    padding: 4px 10px;
+  }
+  .post-covers img {
+    width: 28px;
+  }
+  .post-stage {
+    padding: 3px;
+  }
+  .post-transport {
+    padding: 0 0 4px;
+    gap: 0;
+  }
+}

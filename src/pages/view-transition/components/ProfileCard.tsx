@@ -7,14 +7,22 @@ import UserLink from "../../../components/app/user/UserLink";
 import type { User } from "../../profile/Profile";
 
 type ProfileCardProps = {
+  preview?: boolean;
   user: User;
   onFollowChange: (status: FollowStatus) => void;
 };
 
-export function ProfileCard({ user, onFollowChange }: ProfileCardProps) {
+export function ProfileCard({
+  preview,
+  user,
+  onFollowChange,
+}: ProfileCardProps) {
   return (
     <div className="flex items-center justify-between gap-md p-4">
-      <UserLink userId={user.id} className="flex items-center gap-md min-w-0">
+      <UserLink
+        userId={preview ? undefined : user.id}
+        className="flex items-center gap-md min-w-0"
+      >
         <Image
           src={user.profile_img_url || "/beyonce.jpg"}
           alt=""
@@ -29,11 +37,17 @@ export function ProfileCard({ user, onFollowChange }: ProfileCardProps) {
           </Text>
         </div>
       </UserLink>
-      <FollowButton
-        userId={user.id}
-        followed={user.followed_by_me}
-        onChange={onFollowChange}
-      />
+      {preview ? (
+        <Text color="dimmed" variant="caption">
+          Demo
+        </Text>
+      ) : (
+        <FollowButton
+          userId={user.id}
+          followed={user.followed_by_me}
+          onChange={onFollowChange}
+        />
+      )}
     </div>
   );
 }

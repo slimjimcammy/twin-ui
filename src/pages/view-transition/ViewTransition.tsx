@@ -1,15 +1,13 @@
 import { Flex } from "../../components/layout/Flex";
-import Widget from "../../components/layout/Widget";
+import PostFrame from "./components/PostFrame";
 import ShowingTransition from "./components/ShowingTransition";
 import { ArtistProfileSection } from "./components/ArtistProfileSection";
 import Comments from "../../components/app/comments/Comments";
 import { useEffect, useRef, useState } from "react";
-import Button from "../../components/ui/Button";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { Post } from "../profile/Profile"
 import type { Song } from "../profile/Profile";
 import type { User } from "../profile/Profile";
-import { DJDeckVisualizer } from "../../components/dj-visualizer";
 import type { MidiLogEvent } from "../../components/dj-visualizer";
 import { Text } from "../../components/ui/Text";
 import { API_URL } from "../../config/api";
@@ -25,6 +23,11 @@ type PostWithCovers = Pick<Post, "id" | "likes"> & {
 
 export default function ViewTransition() {
   const { post_id } = useParams<{post_id: string}>();
+  // Changing posts must also reset the audio, MIDI timeline and deck layout.
+  return <TransitionPost key={post_id} post_id={post_id!} />;
+}
+
+function TransitionPost({ post_id }: { post_id: string }) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const startAt = Number(searchParams.get("t")) || 0;
@@ -155,7 +158,7 @@ export default function ViewTransition() {
       } catch (error) {
         console.error(error);
         setMidiLog(null);
-        setJsonError("Could not load deck visualization JSON.");
+        setJsonError("Couldn’t load the deck recording. You can still play the audio.");
       } finally {
         setJsonLoading(false);
       }
@@ -186,7 +189,12 @@ export default function ViewTransition() {
   }, [post])
 
 
-  const [visualize, setVisualize] = useState(false);
+  const [deckMode, setDeckMode] = useState<"closed" | "inline" | "expanded">("closed");
+  const hasRecording = Boolean(jsonURL && audioURL);
+  const inlineOpen = deckMode === "inline";
+  const expanded = deckMode === "expanded";
+  const closeDeck = () => setDeckMode("closed");
+  const openDeck = () => setDeckMode("inline");
   const { likes, liked, toggleLike } = useLike(
     Number(post_id),
     post?.likes ?? 0,
@@ -208,8 +216,7 @@ export default function ViewTransition() {
       onLike: toggleLike,
       comments: commentCount,
       onComments: () => {
-        setVisualize(false);
-        commentsRef.current?.scrollIntoView({ behavior: "smooth" });
+        commentsRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       },
       shares: newShares ?? post?.shares ?? 0,
       onShare: () => setSharing(true),
@@ -252,21 +259,31 @@ export default function ViewTransition() {
 
 
   return (
-    <Flex
-  direction="column"
-  gap="md"
-  className="md:pl-4 h-full min-h-0 overflow-y-hidden"
-  height="stretch"
-  width="stretch"
->
-  <Widget padding="none" className="h-full overflow-y-auto md:overflow-hidden w-full">
-    <Flex
-      direction="column"
-      width="stretch"
-      height="stretch"
-      className="min-h-0"
+    <PostFrame
+      visualize={expanded}
+      commentsRef={commentsRef}
+      inline={hasRecording ? {
+        open: inlineOpen,
+        events: midiLog,
+        audioRef,
+        startedAt: recordedAt,
+        loading: jsonLoading || (!midiLog && !jsonError) || !songs.length,
+        error: jsonError,
+        onOpen: openDeck,
+        onClose: closeDeck,
+        onExpand: () => setDeckMode("expanded"),
+      } : undefined}
+      comments={post && <Comments postId={post.id} ownerId={post.user_id} onCountChange={setCommentCount} />}
+      artist={User && (
+        <ArtistProfileSection
+          user={User}
+          transitions={moreTransitions}
+          onFollowChange={(status) => setUser({ ...User, ...status })}
+          deckOpen={hasRecording ? inlineOpen : undefined}
+          onVisualize={inlineOpen ? closeDeck : openDeck}
+        />
+      )}
     >
-  
       <ShowingTransition
         artists={songs.map((song) => ({
           name: song.artist_name,
@@ -276,6 +293,14 @@ export default function ViewTransition() {
         audioSrc={audioURL || undefined}
         audioRef={audioRef}
         startAt={startAt}
+        deck={expanded ? {
+          events: midiLog,
+          startedAt: recordedAt,
+          loading: jsonLoading || !songs.length,
+          error: jsonError,
+          closeLabel: "Back to post",
+          onClose: openDeck,
+        } : undefined}
       />
 
       {sharing && post && (
@@ -288,68 +313,6 @@ export default function ViewTransition() {
         />
       )}
 
-      {visualize && (
-        <Button
-          onClick={() => setVisualize(false)}
-          variant="secondary"
-          size="sm"
-          className="relative z-10 ml-auto mr-4 mt-2"
-        >
-          Back to comments
-        </Button>
-      )}
-
-
-      {visualize ? (
-        <Flex
-          direction="column"
-          justify="start"
-          align="center"
-          className="relative md:flex-1 md:min-h-0 overflow-hidden px-4 pt-4 md:pt-0 pb-2 md:-mt-27"
-        >
-          {jsonLoading ? (
-            <p className="text-sm text-subtitle">Loading deck visualization...</p>
-          ) : jsonError ? (
-            <p className="text-sm text-red-400">{jsonError}</p>
-          ) : midiLog ? (
-            <div className="w-full flex justify-center">
-              <DJDeckVisualizer
-                midiLog={midiLog}
-                speed={1}
-                audioRef={audioRef}
-                startedAt={recordedAt}
-                className="w-full"
-              />
-            </div>
-          ) : (
-            <p className="text-sm text-subtitle">
-              No deck visualization available for this post.
-            </p>
-          )}
-        </Flex>
-      ) : (
-        <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0">
-          <div ref={commentsRef} className="md:flex-1 min-w-0 md:overflow-y-auto">
-            {post && (
-              <Comments
-                postId={post.id}
-                ownerId={post.user_id}
-                onCountChange={setCommentCount}
-              />
-            )}
-          </div>
-          {User && (
-            <ArtistProfileSection
-              user={User}
-              transitions={moreTransitions}
-              onFollowChange={(status) => setUser({ ...User, ...status })}
-              onVisualize={() => setVisualize(true)}
-            />
-          )}
-        </div>
-      )}
-    </Flex>
-  </Widget>
-</Flex>
+    </PostFrame>
   );
 }

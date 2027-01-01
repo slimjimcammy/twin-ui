@@ -21,7 +21,7 @@ export function TransitionMeta({
     <Flex
       direction="column"
       justify="between"
-      className="pb-4 px-4 min-w-0"
+      className="px-4 min-w-0"
       gap="md"
     >
       <Flex direction="row" gap="sm" align="center" justify="between">
@@ -48,15 +48,17 @@ export function TransitionMeta({
           {name}
         </Text>
       )}
-      <Text
-        variant="caption"
-        color="default"
-        font="default"
-        weight="thin"
-        className="line-clamp-2 h-[32px]"
-      >
-        {description}
-      </Text>
+      {description.trim() && (
+        <Text
+          variant="caption"
+          color="default"
+          font="default"
+          weight="thin"
+          className="line-clamp-2 break-words"
+        >
+          {description}
+        </Text>
+      )}
     </Flex>
   );
 }

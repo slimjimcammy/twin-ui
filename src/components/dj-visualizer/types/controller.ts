@@ -7,9 +7,15 @@ export type MidiLogEvent = {
   action?: string;
   midi?: string;
   value: number;
+  value14?: number;
 };
 
 export type DeckVisualState = {
+  vinyl: boolean;
+  keyLock: boolean;
+  layer: boolean;
+  fxDepth?: number;
+  fxButtons: boolean[];
   playing: boolean;
   cue: boolean;
   sync: boolean;
@@ -17,6 +23,8 @@ export type DeckVisualState = {
   tempo: number;
   jogRotation: number;
   pads: boolean[];
+  mode: number;
+  touched: boolean;
   loopIn: boolean;
   loopOut: boolean;
   loopExit: boolean;
@@ -37,6 +45,14 @@ export type MixerState = {
   channel2: MixerChannelState;
   crossfader: number;
   master: number;
+  mic: number;
+  level: number;
+  smart: boolean;
+  cfx: boolean;
+  masterCue: boolean;
+  fxRoute: number;
+  browse: number;
+  stereo: boolean;
   headphones: number;
   fxLevel: number;
   fxSelect: boolean;

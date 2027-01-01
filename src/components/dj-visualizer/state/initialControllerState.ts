@@ -1,6 +1,16 @@
-import type { ControllerState, DeckVisualState, MixerChannelState } from "../types/controller";
+import type {
+  ControllerState,
+  DeckVisualState,
+  MixerChannelState,
+} from "../types/controller";
 
 const createDeckState = (): DeckVisualState => ({
+  vinyl: false,
+  keyLock: false,
+  layer: false,
+  fxButtons: [false, false, false],
+  mode: 0,
+  touched: false,
   playing: false,
   cue: false,
   sync: false,
@@ -30,6 +40,14 @@ export const initialControllerState: ControllerState = {
     channel1: createChannelState(),
     channel2: createChannelState(),
     crossfader: 50,
+    mic: 50,
+    level: 50,
+    smart: false,
+    cfx: false,
+    masterCue: false,
+    fxRoute: 1,
+    browse: 0,
+    stereo: false,
     master: 65,
     headphones: 58,
     fxLevel: 50,

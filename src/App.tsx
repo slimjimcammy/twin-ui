@@ -11,6 +11,7 @@ import Privacy from "./pages/Privacy";
 import Following from "./pages/Following";
 import Profile from "./pages/profile/Profile";
 import TestVisualizer from "./pages/TestVisualizer";
+import TestPost from "./pages/TestPost";
 import { AuthProvider } from "./components/app/Auth/AuthContext";
 export default function App() {
   return (
@@ -27,6 +28,8 @@ export default function App() {
             <Route path="/following" element={<Following />} />
             <Route path="*" element={<NotFound />} />
             <Route path="/test-visualizer" element={<TestVisualizer />} />
+            <Route path="/test-post" element={<TestPost />} />
+            <Route path="/posts/demo" element={<TestPost key="site" site />} />
             <Route path="/posts/:post_id" element={<ViewTransition/>}/>
             <Route path="/profile/:userID" element={<Profile />} />
           </Routes>

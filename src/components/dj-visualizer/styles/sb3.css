@@ -1,0 +1,204 @@
+.hardware.sb3 {
+  aspect-ratio: 1970/1096;
+  border-radius: 0.4cqw;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #fff1 0,
+      #ffffff00 0.06cqw,
+      #0002 0.1cqw,
+      #0000 0.15cqw
+    ),
+    radial-gradient(
+      ellipse at top left,
+      #a2a2a4,
+      #424245 24%,
+      #171719 53%,
+      #101012 80%,
+      #222225
+    );
+  box-shadow:
+    inset 0 0 0 0.35cqw #101012,
+    inset 0 0 0 0.46cqw #ffffff38,
+    0 0.7cqw 1.4cqw #0009;
+}
+.hardware.sb3:before {
+  content: "";
+  position: absolute;
+  inset: 1% 38.4%;
+  background:
+    linear-gradient(125deg, #fff1, transparent 47%),
+    linear-gradient(#373739, #09090a 61%, #040404);
+  border-inline: 0.1cqw solid #444;
+}
+.sb-bed {
+  position: absolute;
+  inset: 0;
+  transform-origin: top left;
+  transform: scale(1.03959);
+}
+.sb3 .ink {
+  color: #eee;
+  font-weight: 500;
+  text-shadow: 0 0.06cqw 0.1cqw black;
+}
+.sb3 .brand {
+  font-weight: 1000;
+}
+.sb3 .sub {
+  color: #161619;
+  background: #ddd;
+  padding: 0 0.18cqw;
+  text-shadow: none;
+  font-weight: bold;
+}
+.sb3 .fx-outline {
+  position: absolute;
+  left: 2.2cqw;
+  top: 3.35cqw;
+  width: 21.3cqw;
+  height: 3.8cqw;
+  border: 0.09cqw solid #aa3032;
+  border-radius: 0.34cqw;
+  mask: linear-gradient(90deg, #000 4%, transparent 4% 17%, #000 17%);
+}
+.sb3 .sb-key,
+.sb3 .cue-key {
+  background: linear-gradient(160deg, #161617, #29292a);
+  box-shadow:
+    inset 0 0 0 0.15cqw #e2465d,
+    0 0.08cqw 0.15cqw #0009;
+  color: #ff6072;
+}
+.sb3 .round.sb-key {
+  font-size: 0.51cqw;
+}
+.sb3 .bank {
+  font-size: 0.55cqw;
+}
+.sb3 .cue-key {
+  font-size: 0.59cqw;
+  color: #ffcb71;
+  box-shadow: inset 0 0 0 0.15cqw #ffa947;
+}
+.sb3 .round.cue-key {
+  font-size: 1cqw;
+}
+.sb3 .sb-key:is(.lit, :active),
+.sb3 .shifted {
+  background: #ff455b;
+  color: #14010a;
+  box-shadow:
+    0 0 0.66cqw #ff264c9c,
+    inset 0 0 0.25cqw #fff8;
+}
+.sb3 .dial:before {
+  inset: -15%;
+  border: 0.18cqw dotted #d1d1d1;
+  border-bottom-color: transparent;
+}
+.sb3 .wing .dial:before,
+.sb3 .dial[aria-label$="filter"]:before {
+  border: 0.25cqw solid #952d33;
+  border-bottom-color: transparent;
+}
+.sb3 .platter {
+  width: 28.4cqw !important;
+  height: 28.4cqw !important;
+  background: linear-gradient(120deg, #101012, #454548 60%, #08080a);
+  box-shadow:
+    inset 0 0 0 0.12cqw #030305,
+    0 0.2cqw 0.36cqw #000b;
+}
+.sb3 .platter b {
+  inset: 3.4%;
+  background: repeating-conic-gradient(
+    #161617,
+    #98989a 7deg,
+    #39393a 12deg,
+    #171719 16deg
+  );
+}
+.sb3 .platter b:before {
+  inset: 7.5%;
+  background:
+    repeating-radial-gradient(#fff0 0, #0000000a 0.035cqw, transparent 0.08cqw),
+    conic-gradient(
+      from -12deg,
+      #999,
+      #e6e6e7 7%,
+      #858588 10%,
+      #f0f0f0 17%,
+      #aaa 24%,
+      #737376 33%,
+      #eee 42%,
+      #a1a1a3 52%,
+      #d3d3d5 60%,
+      #88888b 72%,
+      #fff 86%,
+      #999
+    );
+  box-shadow:
+    0 0 0 0.08cqw #202023,
+    0 0 0 0.53cqw #eee,
+    0 0.12cqw 0.55cqw 0.5cqw #0008;
+}
+.sb3 .platter b:after {
+  inset: 28%;
+  background:
+    radial-gradient(
+      circle,
+      #000 0 20%,
+      transparent 21% 29%,
+      #020204 30% 33%,
+      transparent 34% 39%,
+      #000 40% 45%,
+      transparent 46% 54%,
+      #000 55% 56%,
+      transparent 57% 61%,
+      #050505 62%
+    ),
+    repeating-conic-gradient(#eee 0 2deg, #999 2deg 3deg, #080808 3deg 5deg);
+  box-shadow:
+    0 0 0 0.09cqw silver,
+    0 0 0 0.22cqw #090909;
+}
+.sb3 .platter i {
+  border: none;
+  background: black;
+  inset: 45%;
+}
+.sb3 .platter i:before {
+  bottom: 386%;
+  height: 0.73cqw;
+  background: #fff;
+  box-shadow: 0 0 0.1cqw #000;
+}
+.sb3 .cross {
+  background: repeating-linear-gradient(
+    90deg,
+    #eee 0 0.09cqw,
+    transparent 0.09cqw 10%
+  );
+}
+.sb3 .sb-meter {
+  position: absolute;
+  left: 45.85cqw;
+  top: 34.28cqw;
+  width: 4.48cqw;
+  height: 9.8cqw;
+  border-radius: 0.27cqw;
+  display: flex;
+  justify-content: space-around;
+  box-shadow: inset 0 0 0.16cqw #aaa;
+  background: linear-gradient(150deg, #464646 0%, #1a1a1a 48%, #050505 49%);
+}
+.sb-meter div {
+  display: grid;
+  align-content: space-evenly;
+}
+.sb-meter i {
+  width: 0.38cqw;
+  height: 1.1cqw;
+  opacity: 0.52;
+}

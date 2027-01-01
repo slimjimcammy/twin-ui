@@ -1,5 +1,5 @@
-
 import { cn } from "../cn";
+import "./seekBar.css";
 
 interface SeekBarProps {
   className?: string;
@@ -8,43 +8,61 @@ interface SeekBarProps {
   onSeek: (time: number) => void;
 }
 
-export function SeekBar({ className, currentTime, duration, onSeek}: SeekBarProps) {
-
-  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
-    const bar = e.currentTarget;
-    const clickPosition = e.clientX - bar.getBoundingClientRect().left;
-    const percent = clickPosition / bar.offsetWidth;
-    const newTime = percent * duration;
-    onSeek(newTime);
-  };
-
-  const progress = duration ? (currentTime / duration) * 100 : 0;
-  
-  
-  const formatTime = (time: number) => {
-  const minutes = Math.floor(time / 60);
-  const seconds = Math.floor(time % 60)
-    .toString()
-    .padStart(2, "0");
-
-  return `${minutes}:${seconds}`;
-};
-
+function clock(seconds: number) {
   return (
-    <div className={cn("w-full flex items-center gap-4 px-4", className)}>
-      <span className="text-xs text-gray-400">
-        {formatTime(currentTime)}
-      </span>
-      <div
-        className="w-full h-1 bg-gray-700 rounded-full cursor-pointer"
-        onClick={handleSeek}
-      >
-        <div
-          className="h-full bg-white rounded-full"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-      <span className="text-xs text-gray-400">{formatTime(duration)}</span>
+    Math.floor(seconds / 60) +
+    ":" +
+    String(Math.floor(seconds % 60)).padStart(2, "0")
+  );
+}
+
+export function SeekBar({
+  className,
+  currentTime,
+  duration,
+  onSeek,
+}: SeekBarProps) {
+  const end = Number.isFinite(duration) ? Math.max(0, duration) : 0;
+  const value = Math.min(end, Math.max(0, currentTime));
+  const pct = end ? (value / end) * 100 : 0;
+  return (
+    <div
+      className={cn(
+        "w-full flex items-center gap-3 px-4 tabular-nums text-xs text-subtitle",
+        className,
+      )}
+    >
+      <span>{clock(value)}</span>
+      <input
+        type="range"
+        aria-label="Playback position"
+        aria-valuetext={clock(value) + " of " + clock(end)}
+        className="twin-seek"
+        min={0}
+        max={end}
+        step="any"
+        value={value}
+        disabled={!end}
+        style={{
+          backgroundImage: `linear-gradient(90deg,#f5f6fa ${pct}%,#343b4c ${pct}%)`,
+        }}
+        onChange={(e) => onSeek(e.currentTarget.valueAsNumber)}
+        onKeyDown={(e) => {
+          if (
+            ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)
+          ) {
+            e.preventDefault();
+            const forward = e.key === "ArrowRight" || e.key === "ArrowUp";
+            onSeek(
+              Math.min(
+                end,
+                Math.max(0, value + (forward ? 1 : -1) * (e.shiftKey ? 5 : 1)),
+              ),
+            );
+          }
+        }}
+      />
+      <span>{clock(end)}</span>
     </div>
   );
 }

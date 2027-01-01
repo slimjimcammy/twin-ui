@@ -1,3 +1,4 @@
+import { cn } from "../../cn";
 import { Grid, type GridProps } from "../../layout/Grid";
 import Transition from "./Transition";
 import type { FeedPost } from "./types";
@@ -15,7 +16,12 @@ export default function TransitionGrid({
   className,
 }: TransitionGridProps) {
   return (
-    <Grid cols="three" spacing="md" className={className}>
+    <Grid
+      cols="three"
+      spacing="md"
+      align="start"
+      className={cn("content-start", className)}
+    >
       {posts.map((post) => (
         <Transition
           key={post.id}
